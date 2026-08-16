@@ -423,6 +423,46 @@
       font-size: 0.8rem;
       font-weight: 500;
     }
+
+    /* صفحة المنع */
+    .blocked-page {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f0f2f5;
+      padding: 20px;
+    }
+    .blocked-card {
+      max-width: 500px;
+      background: white;
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      border-top: 5px solid var(--danger-color);
+    }
+    .blocked-card .big-icon {
+      font-size: 5rem;
+      color: var(--danger-color);
+      margin-bottom: 15px;
+    }
+    .blocked-card h2 {
+      color: var(--danger-color);
+      margin-bottom: 15px;
+      font-size: 1.8rem;
+    }
+    .blocked-card p {
+      color: #555;
+      margin-bottom: 25px;
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+    .blocked-card .btn-danger {
+      padding: 10px 30px;
+      font-size: 1rem;
+      border-radius: 30px;
+    }
   </style>
 </head>
 <body>
@@ -902,16 +942,48 @@
         e.preventDefault();
         const password = document.getElementById('loginPassword').value;
         const role = AUTH.login(password);
-        if (role === 'admin' || role === 'viewer') {
+        if (role === 'admin') {
           AUTH.saveSession();
           Navigation.clear();
           Navigation.push('home');
-          showToast(role === 'admin' ? 'مرحباً أيها المدير 🫡' : 'مرحباً أيها المشاهد 👀', 'success');
+          showToast('مرحباً أيها المدير 🫡', 'success');
           loadHomePage();
+        } else if (role === 'viewer') {
+          // المشاهد ممنوع من الدخول نهائياً
+          showBlockedPage();
         } else {
           showToast('كلمة مرور خاطئة ❌', 'error');
         }
       });
+    }
+
+    // =============================================
+    // صفحة المنع (للمشاهدين)
+    // =============================================
+    function showBlockedPage() {
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="blocked-page">
+          <div class="blocked-card">
+            <div class="big-icon"><i class="fas fa-ban"></i></div>
+            <h2>🚫 تم حظر حسابك</h2>
+            <p>
+              <i class="fas fa-exclamation-triangle" style="color:var(--warning-color);"></i>
+              عذراً، تم حظر وصولك إلى النظام من قبل المطور.
+              <br><br>
+              أنت غير مصرح لك بدخول الموقع، يرجى التواصل مع المدير أو المطور.
+              <br><br>
+              <span style="font-size:0.9rem;color:#888;">تم حظر المستخدمين العاديين (viewers) نهائياً.</span>
+            </p>
+            <button class="btn btn-danger" onclick="logoutUser()">
+              <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </button>
+            <div style="margin-top:20px;font-size:0.8rem;color:#999;border-top:1px solid #eee;padding-top:15px;">
+              <i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     // =============================================
@@ -920,6 +992,12 @@
     function loadPage(page, id = null) {
       if (!AUTH.isLoggedIn()) {
         loadLoginPage();
+        return;
+      }
+      
+      // التأكد من أن المستخدم ليس مشاهد (محظور)
+      if (AUTH.isViewer()) {
+        showBlockedPage();
         return;
       }
       
@@ -950,6 +1028,12 @@
     // الصفحة الرئيسية
     // =============================================
     async function loadHomePage() {
+      // التأكد من أن المستخدم هو admin فقط
+      if (!AUTH.isAdmin()) {
+        showBlockedPage();
+        return;
+      }
+      
       const app = document.getElementById('app');
       await loadEmployees();
       const isAdmin = AUTH.isAdmin();
@@ -1208,6 +1292,10 @@
     // صفحة العهدة
     // =============================================
     async function loadCashPage() {
+      if (!AUTH.isAdmin()) {
+        showBlockedPage();
+        return;
+      }
       await loadCash();
       const isAdmin = AUTH.isAdmin();
       
@@ -1325,6 +1413,10 @@
     // صفحة الموظف
     // =============================================
     async function loadEmployeePage(id) {
+      if (!AUTH.isAdmin()) {
+        showBlockedPage();
+        return;
+      }
       const emp = appState.employees.find(e => e.id === id);
       if (!emp) { loadPage('home'); return; }
       await loadEmployeeData(id);
@@ -1679,6 +1771,10 @@
     }
 
     async function loadArchivePage(id) {
+      if (!AUTH.isAdmin()) {
+        showBlockedPage();
+        return;
+      }
       const emp = appState.employees.find(e => e.id === id);
       if (!emp) { loadPage('home'); return; }
       try {
@@ -1766,8 +1862,13 @@
       Navigation.init();
       
       if (AUTH.loadSession()) {
-        Navigation.push('home');
-        loadHomePage();
+        if (AUTH.isAdmin()) {
+          Navigation.push('home');
+          loadHomePage();
+        } else {
+          // viewer محظور مباشرة
+          showBlockedPage();
+        }
       } else {
         loadLoginPage();
       }
