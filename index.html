@@ -6,7 +6,7 @@
   <title>نظام إدارة الموظفين</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    /* ===== جميع الستايلات كما هي ===== */
+    /* ===== جميع الستايلات كما هي مع إضافات ===== */
     :root {
       --primary-color: #4361ee;
       --secondary-color: #3f37c9;
@@ -20,9 +20,7 @@
       --box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
       --transition: all 0.3s ease;
     }
-    
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    
     body {
       font-family: 'Tajawal', Arial, sans-serif;
       background: #f0f2f5;
@@ -30,7 +28,6 @@
       line-height: 1.6;
       min-height: 100vh;
     }
-    
     .container {
       max-width: 1100px;
       margin: 15px auto;
@@ -41,17 +38,13 @@
       position: relative;
       overflow: hidden;
     }
-    
     .container::before {
       content: '';
       position: absolute;
-      top: 0;
-      right: 0;
-      width: 100%;
-      height: 4px;
+      top: 0; right: 0;
+      width: 100%; height: 4px;
       background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
     }
-    
     h1 {
       color: var(--primary-color);
       text-align: center;
@@ -60,9 +53,7 @@
       padding-bottom: 8px;
       border-bottom: 2px solid rgba(67, 97, 238, 0.15);
     }
-    
     h1 i { margin-left: 8px; }
-    
     .btn {
       padding: 6px 14px;
       border-radius: 20px;
@@ -75,31 +66,22 @@
       align-items: center;
       gap: 5px;
     }
-    
     .btn i { font-size: 0.9rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    
     .btn-primary { background: var(--primary-color); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--secondary-color); }
-    
     .btn-success { background: var(--success-color); color: #fff; }
     .btn-success:hover:not(:disabled) { background: #218838; }
-    
     .btn-danger { background: var(--danger-color); color: #fff; }
     .btn-danger:hover:not(:disabled) { background: #c82333; }
-    
     .btn-warning { background: var(--warning-color); color: #fff; }
     .btn-warning:hover:not(:disabled) { background: #e68900; }
-    
     .btn-secondary { background: #6c757d; color: #fff; }
     .btn-secondary:hover:not(:disabled) { background: #5a6268; }
-    
     .btn-sm { padding: 3px 10px; font-size: 0.75rem; }
     .btn-block { width: 100%; justify-content: center; padding: 10px; }
-    
     .form-group { margin-bottom: 12px; }
     label { display: block; font-weight: 600; font-size: 0.85rem; color: #555; margin-bottom: 3px; }
-    
     input, select, textarea {
       width: 100%;
       padding: 8px 12px;
@@ -110,17 +92,14 @@
       transition: var(--transition);
       background: #fafbfc;
     }
-    
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary-color);
       box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
       background: #fff;
     }
-    
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    
     .section-title {
       font-size: 1rem;
       color: #2c3e50;
@@ -128,11 +107,8 @@
       padding-bottom: 6px;
       border-bottom: 2px solid var(--primary-color);
     }
-    
     .section-title i { margin-left: 6px; }
-    
     .employee-list { margin-top: 15px; }
-    
     .employee-card {
       background: #fff;
       border: 1px solid #e8ecf1;
@@ -144,17 +120,12 @@
       align-items: center;
       transition: var(--transition);
     }
-    
     .employee-card:hover { border-color: var(--primary-color); }
-    
     .employee-name { font-weight: 600; font-size: 0.95rem; }
     .employee-name i { margin-left: 8px; color: var(--primary-color); }
-    
     .employee-actions { display: flex; gap: 5px; }
-    
     .empty-state { text-align: center; padding: 30px 20px; color: #999; }
     .empty-state i { font-size: 2.5rem; color: #ddd; margin-bottom: 10px; }
-    
     .add-btn {
       display: block;
       width: 100%;
@@ -170,10 +141,8 @@
       transition: var(--transition);
       box-shadow: 0 4px 12px rgba(67, 97, 238, 0.25);
     }
-    
     .add-btn:hover { transform: translateY(-2px); }
     .add-btn i { margin-left: 8px; }
-    
     .login-box {
       max-width: 400px;
       margin: 50px auto;
@@ -183,26 +152,14 @@
       box-shadow: var(--box-shadow);
       text-align: center;
     }
-    
     .login-box .logo {
       font-size: 3rem;
       color: var(--primary-color);
       margin-bottom: 15px;
     }
-    
-    .login-box h2 {
-      margin-bottom: 20px;
-      color: var(--dark-color);
-    }
-    
-    .login-box .form-group {
-      text-align: right;
-    }
-    
-    .login-box .btn-block {
-      margin-top: 10px;
-    }
-    
+    .login-box h2 { margin-bottom: 20px; color: var(--dark-color); }
+    .login-box .form-group { text-align: right; }
+    .login-box .btn-block { margin-top: 10px; }
     .login-box .footer-text {
       margin-top: 15px;
       font-size: 0.85rem;
@@ -210,11 +167,7 @@
       border-top: 1px solid #eee;
       padding-top: 12px;
     }
-    
-    .login-box .footer-text i {
-      color: var(--primary-color);
-    }
-    
+    .login-box .footer-text i { color: var(--primary-color); }
     .cash-box {
       background: linear-gradient(135deg, #f8f9fa, #e9ecef);
       border-radius: 10px;
@@ -222,34 +175,30 @@
       margin-bottom: 15px;
       border: 1px solid #e8ecf1;
     }
-    
     .cash-box .balance {
       font-size: 1.5rem;
       font-weight: bold;
       color: var(--primary-color);
       text-align: center;
     }
-    
     .cash-box .balance.negative { color: var(--danger-color); }
-    
     .cash-transactions {
-      max-height: 200px;
+      max-height: 350px;
       overflow-y: auto;
       margin-top: 10px;
     }
-    
     .cash-transactions .item {
       display: flex;
       justify-content: space-between;
-      padding: 5px 8px;
+      align-items: center;
+      padding: 6px 8px;
       border-bottom: 1px solid #f0f0f0;
       font-size: 0.85rem;
+      gap: 8px;
     }
-    
     .cash-transactions .item:last-child { border-bottom: none; }
-    .cash-transactions .item .out { color: var(--danger-color); }
-    .cash-transactions .item .in { color: var(--success-color); }
-    
+    .cash-transactions .item .out { color: var(--danger-color); font-weight: 600; }
+    .cash-transactions .item .in { color: var(--success-color); font-weight: 600; }
     .footer {
       text-align: center;
       margin-top: 25px;
@@ -258,9 +207,7 @@
       color: #999;
       font-size: 0.8rem;
     }
-    
     .footer a { color: var(--primary-color); text-decoration: none; }
-    
     .loading {
       display: none;
       position: fixed;
@@ -272,21 +219,16 @@
       flex-direction: column;
       color: #fff;
     }
-    
     .loading.active { display: flex; }
-    
     .spinner {
-      width: 40px;
-      height: 40px;
+      width: 40px; height: 40px;
       border: 4px solid rgba(255,255,255,0.3);
       border-top: 4px solid #fff;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       margin-bottom: 12px;
     }
-    
     @keyframes spin { to { transform: rotate(360deg); } }
-    
     table {
       width: 100%;
       border-collapse: collapse;
@@ -294,21 +236,16 @@
       border-radius: 8px;
       overflow: hidden;
     }
-    
     th, td {
       border: 1px solid #e8ecf1;
       padding: 6px 8px;
       text-align: center;
     }
-    
     th { background: #2c3e50; color: #fff; font-weight: 600; font-size: 0.8rem; }
     tr:nth-child(even) { background: #fafbfc; }
     tr:hover { background: #f0f4ff; }
-    
     .no-data { text-align: center; padding: 15px; color: #999; }
-    
     .table-actions { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    
     .export-btn {
       background: #28a745;
       color: #fff;
@@ -320,9 +257,7 @@
       font-size: 0.85rem;
       transition: var(--transition);
     }
-    
     .export-btn:hover { background: #218838; }
-    
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -332,9 +267,7 @@
       justify-content: center;
       align-items: center;
     }
-    
     .modal-overlay.active { display: flex; }
-    
     .modal-box {
       background: white;
       border-radius: 15px;
@@ -343,16 +276,13 @@
       text-align: center;
       animation: slideUp 0.3s ease;
     }
-    
     .modal-box .emoji { font-size: 4rem; margin-bottom: 10px; }
     .modal-box h3 { color: var(--danger-color); margin-bottom: 10px; }
     .modal-box p { color: #666; margin-bottom: 15px; }
-    
     @keyframes slideUp {
       from { transform: translateY(30px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    
     .toast {
       position: fixed;
       top: 15px;
@@ -365,15 +295,12 @@
       box-shadow: 0 4px 15px rgba(0,0,0,0.15);
       animation: fadeIn 0.3s;
     }
-    
     .toast.success { background: var(--success-color); color: #fff; }
     .toast.error { background: var(--danger-color); color: #fff; }
-    
     @keyframes fadeIn {
       from { opacity: 0; transform: translateX(50%) translateY(-20px); }
       to { opacity: 1; transform: translateX(50%) translateY(0); }
     }
-    
     .tabs {
       display: flex;
       gap: 5px;
@@ -382,7 +309,6 @@
       padding-bottom: 5px;
       flex-wrap: wrap;
     }
-    
     .tabs .tab {
       padding: 8px 18px;
       border-radius: 8px 8px 0 0;
@@ -393,13 +319,10 @@
       border: none;
       background: transparent;
     }
-    
     .tabs .tab:hover { background: #f0f2f5; }
     .tabs .tab.active { background: var(--primary-color); color: #fff; }
-    
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    
     @media (max-width: 768px) {
       .container { padding: 12px 15px; margin: 8px; }
       .row-2, .row-3 { grid-template-columns: 1fr; }
@@ -409,12 +332,10 @@
       .employee-card { flex-direction: column; align-items: flex-start; }
       .employee-actions { margin-top: 6px; align-self: flex-end; }
     }
-    
     @media (max-width: 480px) {
       .container { padding: 8px 10px; }
       .login-box { margin: 20px 10px; padding: 20px; }
     }
-    
     .overtime-badge {
       background: #fff3cd;
       color: #856404;
@@ -423,8 +344,6 @@
       font-size: 0.8rem;
       font-weight: 500;
     }
-
-    /* صفحة المنع */
     .blocked-page {
       display: flex;
       justify-content: center;
@@ -463,6 +382,74 @@
       font-size: 1rem;
       border-radius: 30px;
     }
+
+    /* ===== إضافات قسم العهدة المطور ===== */
+    .cash-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .cash-summary .card {
+      background: #fff;
+      border: 1px solid #e8ecf1;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .cash-summary .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .cash-summary .card .lbl { font-size: 0.7rem; color: #888; margin-bottom: 4px; }
+    .cash-summary .card .val { font-size: 1.2rem; font-weight: bold; }
+    .cash-summary .card.deposit { border-top: 3px solid var(--success-color); }
+    .cash-summary .card.deposit .val { color: var(--success-color); }
+    .cash-summary .card.withdraw { border-top: 3px solid var(--danger-color); }
+    .cash-summary .card.withdraw .val { color: var(--danger-color); }
+    .cash-summary .card.balance { border-top: 3px solid var(--primary-color); }
+    .cash-summary .card.balance .val { color: var(--primary-color); }
+    .cash-summary .card.balance.negative .val { color: var(--danger-color); }
+    .cash-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .cash-filters input, .cash-filters select {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      width: auto;
+      min-width: 120px;
+    }
+    .cash-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .cash-badge.deposit { background: rgba(40,167,69,0.12); color: var(--success-color); }
+    .cash-badge.withdraw { background: rgba(220,53,69,0.12); color: var(--danger-color); }
+    .cash-badge.transfer_in { background: rgba(67,97,238,0.12); color: var(--primary-color); }
+    .cash-badge.transfer_out { background: rgba(255,152,0,0.15); color: #b26a00; }
+    .amt-input-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .amt-input-group .currency {
+      font-size: 0.8rem;
+      color: #888;
+      white-space: nowrap;
+    }
+    .time-12h-wrap {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .time-12h-wrap input[type="number"] { width: 70px; text-align: center; }
+    .time-12h-wrap select { width: 70px; }
+    .time-12h-wrap .sep { font-weight: bold; color: #555; }
   </style>
 </head>
 <body>
@@ -487,98 +474,59 @@
     // نظام الصلاحيات
     // =============================================
     const AUTH = {
-      PASSWORDS: {
-        admin: 'SK_A803',
-        viewer: 'Abu_Ghazal'
-      },
+      PASSWORDS: { admin: 'SK_A803', viewer: 'Abu_Ghazal' },
       role: null,
-      
       login(password) {
-        if (password === this.PASSWORDS.admin) {
-          this.role = 'admin';
-          return 'admin';
-        } else if (password === this.PASSWORDS.viewer) {
-          this.role = 'viewer';
-          return 'viewer';
-        }
+        if (password === this.PASSWORDS.admin) { this.role = 'admin'; return 'admin'; }
+        if (password === this.PASSWORDS.viewer) { this.role = 'viewer'; return 'viewer'; }
         return null;
       },
-      
       logout() {
         this.role = null;
         sessionStorage.removeItem('userRole');
         sessionStorage.removeItem('pageHistory');
-        sessionStorage.removeItem('currentPage');
       },
-      
       isAdmin() { return this.role === 'admin'; },
       isViewer() { return this.role === 'viewer'; },
       isLoggedIn() { return this.role !== null; },
-      
       check(showModal = true) {
-        if (!this.isLoggedIn()) {
-          this.showLogin();
-          return false;
-        }
+        if (!this.isLoggedIn()) { this.showLogin(); return false; }
         if (this.isViewer()) {
-          if (showModal) {
-            document.getElementById('restrictedModal').classList.add('active');
-          }
+          if (showModal) document.getElementById('restrictedModal').classList.add('active');
           return false;
         }
         return true;
       },
-      
-      showLogin() {
-        loadLoginPage();
-      },
-      
-      saveSession() {
-        if (this.role) {
-          sessionStorage.setItem('userRole', this.role);
-        }
-      },
-      
+      showLogin() { loadLoginPage(); },
+      saveSession() { if (this.role) sessionStorage.setItem('userRole', this.role); },
       loadSession() {
         const role = sessionStorage.getItem('userRole');
-        if (role === 'admin' || role === 'viewer') {
-          this.role = role;
-          return true;
-        }
+        if (role === 'admin' || role === 'viewer') { this.role = role; return true; }
         return false;
       }
     };
 
-    function closeModal() {
-      document.getElementById('restrictedModal').classList.remove('active');
-    }
+    function closeModal() { document.getElementById('restrictedModal').classList.remove('active'); }
 
     // =============================================
     // نظام التنقل
     // =============================================
     const Navigation = {
       history: [],
-      
       init() {
         try {
           const saved = sessionStorage.getItem('pageHistory');
-          if (saved) {
-            this.history = JSON.parse(saved);
-          }
-        } catch(e) {
-          this.history = [];
-        }
+          if (saved) this.history = JSON.parse(saved);
+        } catch(e) { this.history = []; }
       },
-      
       push(page, id = null) {
-        if (this.history.length > 0 && this.history[this.history.length - 1].page === page && 
-            this.history[this.history.length - 1].id === id) {
-          return;
+        if (this.history.length > 0) {
+          const last = this.history[this.history.length - 1];
+          if (last.page === page && last.id === id) return;
         }
         this.history.push({ page, id });
         this.save();
       },
-      
       back() {
         if (this.history.length > 1) {
           this.history.pop();
@@ -589,36 +537,24 @@
         }
         return false;
       },
-      
-      save() {
-        try {
-          sessionStorage.setItem('pageHistory', JSON.stringify(this.history));
-        } catch(e) {}
-      },
-      
-      clear() {
-        this.history = [];
-        sessionStorage.removeItem('pageHistory');
-      }
+      save() { try { sessionStorage.setItem('pageHistory', JSON.stringify(this.history)); } catch(e) {} },
+      clear() { this.history = []; sessionStorage.removeItem('pageHistory'); }
     };
 
     // =============================================
-    // تكوين قاعدة البيانات
+    // قاعدة البيانات - المفاتيح الجديدة
     // =============================================
     const DB_CONFIG = {
-      url: 'https://xgjzmtlhlqguemfpdfez.supabase.co/rest/v1',
-      apiKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnanptdGxobHFndWVtZnBkZmV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI5MTM2NjUsImV4cCI6MjA5ODQ4OTY2NX0.zLEmpcJuO_I5KF4KNyns__2hITB_kMWIOIUWzGcwVgM',
+      url: 'https://0fa96924-6b66-41f5-be8b-c71d5240c23b.supabase.co/rest/v1',
+      apiKey: 'sb_publishable_HBDcceUZBNBf1VtX2AEHag_WYMcvHlW',
       headers: {
-        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnanptdGxobHFndWVtZnBkZmV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI5MTM2NjUsImV4cCI6MjA5ODQ4OTY2NX0.zLEmpcJuO_I5KF4KNyns__2hITB_kMWIOIUWzGcwVgM',
-        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnanptdGxobHFndWVtZnBkZmV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI5MTM2NjUsImV4cCI6MjA5ODQ4OTY2NX0.zLEmpcJuO_I5KF4KNyns__2hITB_kMWIOIUWzGcwVgM',
+        'apikey': 'sb_publishable_HBDcceUZBNBf1VtX2AEHag_WYMcvHlW',
+        'Authorization': 'Bearer sb_publishable_HBDcceUZBNBf1VtX2AEHag_WYMcvHlW',
         'Content-Type': 'application/json',
         'Prefer': 'return=representation'
       }
     };
 
-    // =============================================
-    // دوال الاتصال بقاعدة البيانات
-    // =============================================
     async function dbFetch(endpoint, options = {}) {
       const url = `${DB_CONFIG.url}/${endpoint}`;
       const headers = { ...DB_CONFIG.headers, ...options.headers };
@@ -626,12 +562,12 @@
         const response = await fetch(url, { ...options, headers });
         if (!response.ok) {
           const error = await response.text();
-          throw new Error(`خطأ في قاعدة البيانات: ${response.status} - ${error}`);
+          throw new Error(`DB ${response.status}: ${error}`);
         }
         const text = await response.text();
         return text ? JSON.parse(text) : [];
       } catch (error) {
-        console.error('Error in dbFetch:', error);
+        console.error('dbFetch error:', error);
         throw error;
       }
     }
@@ -664,24 +600,19 @@
             localStorage.setItem(`penalties_${id}`, JSON.stringify(data));
             return data;
           } catch (error) {
-            console.warn('⚠️ استخدام localStorage للجزاءات');
             const localData = localStorage.getItem(`penalties_${id}`);
             return localData ? JSON.parse(localData) : [];
           }
         },
         create: async (data) => {
           try {
-            const result = await dbFetch('penalties', { 
-              method: 'POST', 
-              body: JSON.stringify(data) 
-            });
+            const result = await dbFetch('penalties', { method: 'POST', body: JSON.stringify(data) });
             const localData = localStorage.getItem(`penalties_${data.employee_id}`);
             const penalties = localData ? JSON.parse(localData) : [];
             penalties.push(data);
             localStorage.setItem(`penalties_${data.employee_id}`, JSON.stringify(penalties));
             return result;
           } catch (error) {
-            console.warn('⚠️ حفظ الجزاء في localStorage فقط');
             const localData = localStorage.getItem(`penalties_${data.employee_id}`);
             const penalties = localData ? JSON.parse(localData) : [];
             penalties.push(data);
@@ -691,159 +622,117 @@
         },
         delete: async (id) => {
           try {
-            const result = await dbFetch(`penalties?id=eq.${id}`, { method: 'DELETE' });
-            for (let i = 0; i < localStorage.length; i++) {
-              const key = localStorage.key(i);
-              if (key && key.startsWith('penalties_')) {
-                const data = localStorage.getItem(key);
-                if (data) {
-                  const penalties = JSON.parse(data);
-                  const filtered = penalties.filter(p => p.id !== id);
-                  localStorage.setItem(key, JSON.stringify(filtered));
-                }
+            await dbFetch(`penalties?id=eq.${id}`, { method: 'DELETE' });
+          } catch (error) {}
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('penalties_')) {
+              const data = localStorage.getItem(key);
+              if (data) {
+                const penalties = JSON.parse(data);
+                const filtered = penalties.filter(p => p.id !== id);
+                localStorage.setItem(key, JSON.stringify(filtered));
               }
             }
-            return result;
-          } catch (error) {
-            for (let i = 0; i < localStorage.length; i++) {
-              const key = localStorage.key(i);
-              if (key && key.startsWith('penalties_')) {
-                const data = localStorage.getItem(key);
-                if (data) {
-                  const penalties = JSON.parse(data);
-                  const filtered = penalties.filter(p => p.id !== id);
-                  localStorage.setItem(key, JSON.stringify(filtered));
-                }
-              }
-            }
-            return [];
           }
+          return [];
         }
       },
       cash: {
-        getAll: () => dbFetch('cash_accounts?order=date.desc'),
+        getAll: () => dbFetch('cash_accounts?order=date.desc,created_at.desc'),
         create: (data) => dbFetch('cash_accounts', { method: 'POST', body: JSON.stringify(data) }),
         delete: (id) => dbFetch(`cash_accounts?id=eq.${id}`, { method: 'DELETE' })
       },
       monthlyArchives: {
         getByEmployee: (id) => dbFetch(`monthly_archives?employee_id=eq.${id}&order=month.desc`),
-        upsert: (data) => dbFetch('monthly_archives', { 
-          method: 'POST', 
-          body: JSON.stringify(data), 
-          headers: { ...DB_CONFIG.headers, 'Prefer': 'return=representation,resolution=merge-duplicates' } 
+        upsert: (data) => dbFetch('monthly_archives', {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: { ...DB_CONFIG.headers, 'Prefer': 'return=representation,resolution=merge-duplicates' }
         })
       }
     };
 
     // =============================================
-    // دالة حساب الساعات الإضافية
+    // أدوات الوقت (12 ساعة)
     // =============================================
+    function timeToMinutes12(timeStr) {
+      // يقبل "HH:MM" 24h ويحوله لدقائق
+      if (!timeStr) return 0;
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesTo12(minutes) {
+      let h = Math.floor(minutes / 60) % 24;
+      const m = minutes % 60;
+      const period = h >= 12 ? 'PM' : 'AM';
+      let h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+      return { h12, m, period, str24: `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}` };
+    }
+
+    function buildTime12Value(h12, m, period) {
+      // يحول (12h + AM/PM) إلى "HH:MM" 24h للتخزين
+      let h = parseInt(h12) % 12;
+      if (period === 'PM') h += 12;
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+    }
+
+    // حساب الساعات الإضافية - نسخة محسنة
     function calculateOvertimeHours(startTime, endTime, dailyHours) {
       if (!startTime || !endTime) return 0;
-      
       try {
-        function timeToMinutes(timeStr) {
-          const [hours, minutes] = timeStr.split(':').map(Number);
-          return hours * 60 + minutes;
-        }
-        
-        const startMinutes = timeToMinutes(startTime);
-        const endMinutes = timeToMinutes(endTime);
-        
+        const startMinutes = timeToMinutes12(startTime);
+        const endMinutes = timeToMinutes12(endTime);
         let totalMinutes = endMinutes - startMinutes;
-        
-        if (totalMinutes < 0) {
-          totalMinutes += 24 * 60;
-        }
-        
+        if (totalMinutes < 0) totalMinutes += 24 * 60; // شفت ليلي
         const totalHours = totalMinutes / 60;
         const regularHours = dailyHours || 8;
-        
-        const overtimeHours = Math.max(0, totalHours - regularHours);
-        
-        return overtimeHours;
-      } catch(e) {
-        console.error('خطأ في حساب الساعات الإضافية:', e);
-        return 0;
-      }
+        return Math.max(0, totalHours - regularHours);
+      } catch(e) { return 0; }
     }
 
     // =============================================
-    // حساب الإحصائيات - النسخة النهائية الصحيحة
+    // حساب الإحصائيات - النسخة النهائية المحسنة
     // =============================================
     function calculateStats(records, withdrawals, penalties, emp) {
       const dailyHours = emp?.dailyhours || 8;
       const salary = emp?.salary || 0;
       const dailyRate = salary / 30;
 
-      let workDays = 0;
-      let vacationDays = 0;
-      let unpaidDays = 0;
-      let totalOvertimeHours = 0;
-      let totalAllowance = 0, totalTransport = 0;
+      let workDays = 0, vacationDays = 0, unpaidDays = 0;
+      let totalOvertimeHours = 0, totalAllowance = 0, totalTransport = 0;
 
-      // حساب أيام العمل والساعات الإضافية
       records.forEach(r => {
-        if (r.type === 'vacation') {
-          vacationDays++;
-          return;
-        }
-        if (r.type === 'unpaid') {
-          unpaidDays++;  // بس بنحسبهم للتقرير، مش بنضيفهم في المستحقات
-          return;
-        }
-        
-        // يوم عمل
+        if (r.type === 'vacation') { vacationDays++; return; }
+        if (r.type === 'unpaid') { unpaidDays++; return; }
         workDays++;
-        totalTransport += (parseFloat(r.morningtransport)||0) + (parseFloat(r.eveningtransport)||0);
-        totalAllowance += parseFloat(r.allowance)||0;
-        
-        // حساب الساعات الإضافية لهذا اليوم
+        totalTransport += (parseFloat(r.morningtransport) || 0) + (parseFloat(r.eveningtransport) || 0);
+        totalAllowance += parseFloat(r.allowance) || 0;
         if (r.starttime && r.endtime) {
-          const extraHours = calculateOvertimeHours(r.starttime, r.endtime, dailyHours);
-          if (extraHours > 0) {
-            totalOvertimeHours += extraHours;
-          }
+          const extra = calculateOvertimeHours(r.starttime, r.endtime, dailyHours);
+          if (extra > 0) totalOvertimeHours += extra;
         }
       });
 
-      // تحويل الساعات الإضافية إلى أيام إضافية
-      const extraDays = totalOvertimeHours / dailyHours;
-      
-      // إجمالي الأيام المدفوعة = أيام العمل + الأيام الإضافية + أيام الإجازة
-      // (الغياب مش داخل في الحسبة)
+      const extraDays = dailyHours > 0 ? totalOvertimeHours / dailyHours : 0;
       const totalPaidDays = workDays + extraDays + vacationDays;
-      
-      // المستحقات = الأيام المدفوعة × قيمة اليوم
       const totalEarnings = totalPaidDays * dailyRate + totalAllowance + totalTransport;
-      
-      // خصم الغياب = صفر (لأننا مش بنحسبه من الأساس)
       const absentDeduction = 0;
-      
+
       let totalWithdrawals = 0;
-      withdrawals.forEach(w => totalWithdrawals += parseFloat(w.amount)||0);
-      
+      (withdrawals || []).forEach(w => totalWithdrawals += parseFloat(w.amount) || 0);
       let totalPenalties = 0;
-      if (penalties) penalties.forEach(p => totalPenalties += parseFloat(p.amount)||0);
-      
+      (penalties || []).forEach(p => totalPenalties += parseFloat(p.amount) || 0);
       const totalDeductions = totalWithdrawals + totalPenalties;
       const balance = totalEarnings - totalDeductions;
 
       return {
-        workDays: totalPaidDays,
-        normalWorkDays: workDays,
-        extraDays: extraDays,
-        vacationDays, 
-        unpaidDays,
-        absentDeduction,
-        totalEarnings, 
-        totalWithdrawals, 
-        totalPenalties,
-        totalDeductions, 
-        balance,
-        overtimeHours: totalOvertimeHours,
-        totalAllowance,
-        totalTransport
+        workDays: totalPaidDays, normalWorkDays: workDays, extraDays,
+        vacationDays, unpaidDays, absentDeduction,
+        totalEarnings, totalWithdrawals, totalPenalties, totalDeductions, balance,
+        overtimeHours: totalOvertimeHours, totalAllowance, totalTransport
       };
     }
 
@@ -852,14 +741,14 @@
     // =============================================
     const appState = {
       employees: [], workRecords: [], withdrawals: [], penalties: [], cash: [],
-      stats: null, currentEmployeeId: null
+      monthlyArchives: [], stats: null, currentEmployeeId: null
     };
 
     function showLoading(show, msg = 'جاري التحميل...') {
       const el = document.getElementById('loading');
       const txt = document.getElementById('loadingText');
-      if (show) { txt.textContent = msg; el.classList.add('active'); } 
-      else { el.classList.remove('active'); }
+      if (show) { txt.textContent = msg; el.classList.add('active'); }
+      else el.classList.remove('active');
     }
 
     function showToast(msg, type = 'success') {
@@ -871,36 +760,36 @@
     }
 
     async function loadEmployees() {
-      try { 
-        showLoading(true, 'جاري تحميل الموظفين...'); 
-        appState.employees = await db.employees.getAll(); 
-        showLoading(false); 
-        return appState.employees; 
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل تحميل الموظفين', 'error'); 
-        return []; 
+      try {
+        showLoading(true, 'جاري تحميل الموظفين...');
+        appState.employees = await db.employees.getAll();
+        showLoading(false);
+        return appState.employees;
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل تحميل الموظفين', 'error');
+        return [];
       }
     }
 
     async function loadEmployeeData(id) {
       try {
         showLoading(true, 'جاري تحميل البيانات...');
-        let r=[], w=[], p=[];
+        let r = [], w = [], p = [];
         try { r = await db.workRecords.getByEmployee(id); } catch(e) {}
         try { w = await db.withdrawals.getByEmployee(id); } catch(e) {}
         try { p = await db.penalties.getByEmployee(id); } catch(e) {}
-        appState.workRecords = r||[]; appState.withdrawals = w||[]; appState.penalties = p||[];
+        appState.workRecords = r || [];
+        appState.withdrawals = w || [];
+        appState.penalties = p || [];
         const emp = appState.employees.find(e => e.id === id);
-        if (emp) {
-          appState.stats = calculateStats(appState.workRecords, appState.withdrawals, appState.penalties, emp);
-        }
+        if (emp) appState.stats = calculateStats(appState.workRecords, appState.withdrawals, appState.penalties, emp);
         showLoading(false);
         return appState.stats;
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل تحميل البيانات', 'error'); 
-        return null; 
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل تحميل البيانات', 'error');
+        return null;
       }
     }
 
@@ -910,7 +799,6 @@
         appState.cash = data || [];
         return appState.cash;
       } catch(e) {
-        console.warn('فشل تحميل العهدة:', e);
         appState.cash = [];
         return [];
       }
@@ -937,7 +825,6 @@
           </div>
         </div>
       `;
-      
       document.getElementById('loginForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const password = document.getElementById('loginPassword').value;
@@ -949,7 +836,6 @@
           showToast('مرحباً أيها المدير 🫡', 'success');
           loadHomePage();
         } else if (role === 'viewer') {
-          // المشاهد ممنوع من الدخول نهائياً
           showBlockedPage();
         } else {
           showToast('كلمة مرور خاطئة ❌', 'error');
@@ -957,9 +843,6 @@
       });
     }
 
-    // =============================================
-    // صفحة المنع (للمشاهدين)
-    // =============================================
     function showBlockedPage() {
       const app = document.getElementById('app');
       app.innerHTML = `
@@ -969,11 +852,8 @@
             <h2>🚫 تم حظر حسابك</h2>
             <p>
               <i class="fas fa-exclamation-triangle" style="color:var(--warning-color);"></i>
-              عذراً، تم حظر وصولك إلى النظام من قبل المطور.
-              <br><br>
+              عذراً، تم حظر وصولك إلى النظام من قبل المطور.<br><br>
               أنت غير مصرح لك بدخول الموقع، يرجى التواصل مع المدير أو المطور.
-              <br><br>
-              <span style="font-size:0.9rem;color:#888;">تم حظر المستخدمين العاديين (viewers) نهائياً.</span>
             </p>
             <button class="btn btn-danger" onclick="logoutUser()">
               <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
@@ -987,23 +867,13 @@
     }
 
     // =============================================
-    // الصفحات
+    // التنقل
     // =============================================
     function loadPage(page, id = null) {
-      if (!AUTH.isLoggedIn()) {
-        loadLoginPage();
-        return;
-      }
-      
-      // التأكد من أن المستخدم ليس مشاهد (محظور)
-      if (AUTH.isViewer()) {
-        showBlockedPage();
-        return;
-      }
-      
+      if (!AUTH.isLoggedIn()) { loadLoginPage(); return; }
+      if (AUTH.isViewer()) { showBlockedPage(); return; }
       Navigation.push(page, id);
       appState.currentEmployeeId = id;
-      
       switch(page) {
         case 'home': loadHomePage(); break;
         case 'add': loadAddEdit(); break;
@@ -1028,16 +898,10 @@
     // الصفحة الرئيسية
     // =============================================
     async function loadHomePage() {
-      // التأكد من أن المستخدم هو admin فقط
-      if (!AUTH.isAdmin()) {
-        showBlockedPage();
-        return;
-      }
-      
+      if (!AUTH.isAdmin()) { showBlockedPage(); return; }
       const app = document.getElementById('app');
       await loadEmployees();
       const isAdmin = AUTH.isAdmin();
-      
       app.innerHTML = `
         <div class="container">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -1047,36 +911,27 @@
               <button class="btn btn-danger btn-sm" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> خروج</button>
             </div>
           </div>
-          
           <div style="display:flex;gap:10px;margin:15px 0;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="loadPage('add')" ${!isAdmin ? 'disabled' : ''}><i class="fas fa-user-plus"></i> إضافة موظف</button>
-            <button class="btn btn-success" onclick="loadPage('multi')" ${!isAdmin ? 'disabled' : ''}><i class="fas fa-users"></i> إضافة جماعية</button>
+            <button class="btn btn-primary" onclick="loadPage('add')"><i class="fas fa-user-plus"></i> إضافة موظف</button>
+            <button class="btn btn-success" onclick="loadPage('multi')"><i class="fas fa-users"></i> إضافة جماعية</button>
             <button class="btn btn-warning" onclick="loadPage('cash')"><i class="fas fa-wallet"></i> العهدة</button>
           </div>
-          
           <div class="employee-list">
-            ${appState.employees.length === 0 ? 
+            ${appState.employees.length === 0 ?
               '<div class="empty-state"><i class="far fa-folder-open"></i><p>لا يوجد موظفين</p></div>' :
               appState.employees.map(e => `
                 <div class="employee-card">
                   <div class="employee-name"><i class="fas fa-user-tie"></i> ${e.name}</div>
                   <div class="employee-actions">
                     <button class="btn btn-primary btn-sm" onclick="loadPage('employee','${e.id}')"><i class="fas fa-eye"></i></button>
-                    ${isAdmin ? `
-                      <button class="btn btn-warning btn-sm" onclick="loadPage('edit','${e.id}')"><i class="fas fa-edit"></i></button>
-                      <button class="btn btn-danger btn-sm" onclick="deleteEmp('${e.id}')"><i class="fas fa-trash"></i></button>
-                    ` : `
-                      <button class="btn btn-secondary btn-sm" disabled><i class="fas fa-lock"></i></button>
-                    `}
+                    <button class="btn btn-warning btn-sm" onclick="loadPage('edit','${e.id}')"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteEmp('${e.id}')"><i class="fas fa-trash"></i></button>
                   </div>
                 </div>
               `).join('')
             }
           </div>
-          
-          <div class="footer">
-            <i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا
-          </div>
+          <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
         </div>
       `;
     }
@@ -1090,23 +945,21 @@
 
     async function deleteEmp(id) {
       if (!AUTH.isAdmin()) { showRestrictedModal(); return; }
-      if (!confirm('تأكيد حذف الموظف؟')) return;
-      try { 
-        showLoading(true, 'جاري الحذف...'); 
-        await db.employees.delete(id); 
-        await loadEmployees(); 
-        showLoading(false); 
-        loadHomePage(); 
-        showToast('تم الحذف', 'success'); 
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل الحذف', 'error'); 
+      if (!confirm('تأكيد حذف الموظف؟ سيتم حذف كل سجلاته.')) return;
+      try {
+        showLoading(true, 'جاري الحذف...');
+        await db.employees.delete(id);
+        await loadEmployees();
+        showLoading(false);
+        loadHomePage();
+        showToast('تم الحذف', 'success');
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل الحذف', 'error');
       }
     }
 
-    function showRestrictedModal() {
-      document.getElementById('restrictedModal').classList.add('active');
-    }
+    function showRestrictedModal() { document.getElementById('restrictedModal').classList.add('active'); }
 
     // =============================================
     // إضافة / تعديل موظف
@@ -1122,7 +975,6 @@
             <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-user-${isEdit ? 'edit' : 'plus'}"></i> ${isEdit ? 'تعديل موظف' : 'إضافة موظف'}</h1>
             <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
           </div>
-          
           <form id="empForm" style="margin-top:15px;">
             <div class="form-group"><label>الاسم</label><input type="text" id="fName" required value="${emp?.name||''}"></div>
             <div class="form-group"><label>الوظيفة</label><input type="text" id="fPosition" value="${emp?.position||''}"></div>
@@ -1132,13 +984,9 @@
             </div>
             <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save"></i> ${isEdit ? 'تحديث' : 'حفظ'}</button>
           </form>
-          
-          <div class="footer">
-            <i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا
-          </div>
+          <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
         </div>
       `;
-      
       document.getElementById('empForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         const name = document.getElementById('fName').value.trim();
@@ -1146,8 +994,8 @@
         const data = {
           name,
           position: document.getElementById('fPosition').value.trim(),
-          salary: parseFloat(document.getElementById('fSalary').value)||0,
-          dailyhours: parseInt(document.getElementById('fHours').value)||8
+          salary: parseFloat(document.getElementById('fSalary').value) || 0,
+          dailyhours: parseInt(document.getElementById('fHours').value) || 8
         };
         try {
           showLoading(true, isEdit ? 'جاري التحديث...' : 'جاري الحفظ...');
@@ -1157,9 +1005,9 @@
           showLoading(false);
           showToast(isEdit ? 'تم التحديث' : 'تم الإضافة', 'success');
           goBack();
-        } catch(e) { 
-          showLoading(false); 
-          showToast('فشل الحفظ', 'error'); 
+        } catch(e) {
+          showLoading(false);
+          showToast('فشل الحفظ', 'error');
         }
       });
     }
@@ -1177,7 +1025,6 @@
             <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-users"></i> إضافة جماعية</h1>
             <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
           </div>
-          
           <div style="background:#f8f9fa;border-radius:10px;padding:15px;margin:15px 0;border:1px solid #e8ecf1;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
               <span style="font-weight:600;">اختر الموظفين</span>
@@ -1191,35 +1038,46 @@
                 </div>
               `).join('')}
             </div>
-            ${appState.employees.length === 0 ? '<div class="empty-state"><p>لا يوجد موظفين لإضافتهم</p></div>' : ''}
+            ${appState.employees.length === 0 ? '<div class="empty-state"><p>لا يوجد موظفين</p></div>' : ''}
           </div>
-          
           <div style="background:#fff;border-radius:10px;padding:15px;margin-bottom:15px;border:1px solid #e8ecf1;">
-            <div class="section-title"><i class="fas fa-plus-circle"></i> بيانات اليوم</div>
+            <div class="section-title"><i class="fas fa-plus-circle"></i> بيانات اليوم (نظام 12 ساعة)</div>
             <div class="row-2">
               <div class="form-group"><label>التاريخ</label><input type="date" id="mDate" value="${new Date().toISOString().split('T')[0]}"></div>
               <div class="form-group"><label>الموقع</label><input type="text" id="mSite" placeholder="اسم الموقع"></div>
             </div>
             <div class="row-2">
-              <div class="form-group"><label>الدخول</label><input type="time" id="mStart" value="08:00"></div>
-              <div class="form-group"><label>الخروج</label><input type="time" id="mEnd" value="16:00"></div>
+              <div class="form-group">
+                <label>وقت الدخول</label>
+                <div class="time-12h-wrap" id="mStartWrap">
+                  <input type="number" id="mStartH" min="1" max="12" value="8">
+                  <span class="sep">:</span>
+                  <input type="number" id="mStartM" min="0" max="59" value="0">
+                  <select id="mStartP"><option>AM</option><option>PM</option></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>وقت الخروج</label>
+                <div class="time-12h-wrap" id="mEndWrap">
+                  <input type="number" id="mEndH" min="1" max="12" value="4">
+                  <span class="sep">:</span>
+                  <input type="number" id="mEndM" min="0" max="59" value="0">
+                  <select id="mEndP"><option>AM</option><option selected>PM</option></select>
+                </div>
+              </div>
             </div>
             <div class="row-2">
               <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="mMorning" min="0" step="0.01" value="0"></div>
               <div class="form-group"><label>مواصلات عودة</label><input type="number" id="mEvening" min="0" step="0.01" value="0"></div>
             </div>
             <div class="form-group"><label>البدل</label><input type="number" id="mAllowance" min="0" step="0.01" value="0"></div>
-            
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
               <button class="btn btn-primary" onclick="addMultiDays('work')"><i class="fas fa-check"></i> عمل</button>
               <button class="btn btn-success" onclick="addMultiDays('vacation')"><i class="fas fa-umbrella-beach"></i> إجازة</button>
               <button class="btn btn-danger" onclick="addMultiDays('unpaid')"><i class="fas fa-calendar-times"></i> غياب</button>
             </div>
           </div>
-          
-          <div class="footer">
-            <i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا
-          </div>
+          <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
         </div>
       `;
     }
@@ -1230,57 +1088,50 @@
       checkboxes.forEach(cb => cb.checked = !allChecked);
     }
 
+    function readTime12(hId, mId, pId) {
+      const h = parseInt(document.getElementById(hId).value) || 12;
+      const m = parseInt(document.getElementById(mId).value) || 0;
+      const p = document.getElementById(pId).value;
+      return buildTime12Value(h, m, p);
+    }
+
     async function addMultiDays(type) {
       if (!AUTH.isAdmin()) { showRestrictedModal(); return; }
       const checkboxes = document.querySelectorAll('#empCheckList input[type="checkbox"]:checked');
       const selectedIds = Array.from(checkboxes).map(cb => cb.value);
-      
-      if (selectedIds.length === 0) {
-        showToast('الرجاء اختيار موظفين على الأقل', 'error');
-        return;
-      }
-      
+      if (selectedIds.length === 0) { showToast('الرجاء اختيار موظفين', 'error'); return; }
       const date = document.getElementById('mDate').value;
       if (!date) { showToast('أدخل التاريخ', 'error'); return; }
-      
+      let start = null, end = null;
       if (type === 'work') {
-        const start = document.getElementById('mStart').value;
-        const end = document.getElementById('mEnd').value;
-        if (!start || !end) { showToast('أدخل وقت الدخول والخروج', 'error'); return; }
+        start = readTime12('mStartH','mStartM','mStartP');
+        end = readTime12('mEndH','mEndM','mEndP');
       }
-      
       const data = {
         date,
         sitename: document.getElementById('mSite').value,
-        starttime: document.getElementById('mStart').value,
-        endtime: document.getElementById('mEnd').value,
-        morningtransport: parseFloat(document.getElementById('mMorning').value)||0,
-        eveningtransport: parseFloat(document.getElementById('mEvening').value)||0,
-        allowance: parseFloat(document.getElementById('mAllowance').value)||0,
-        type: type
+        starttime: start || document.getElementById('mStartH').value,
+        endtime: end || document.getElementById('mEndH').value,
+        morningtransport: parseFloat(document.getElementById('mMorning').value) || 0,
+        eveningtransport: parseFloat(document.getElementById('mEvening').value) || 0,
+        allowance: parseFloat(document.getElementById('mAllowance').value) || 0,
+        type
       };
-      
+      if (type === 'work' && (!data.starttime || !data.endtime)) { showToast('أدخل وقت الدخول والخروج', 'error'); return; }
       try {
         showLoading(true, `جاري الإضافة لـ ${selectedIds.length} موظف...`);
         let successCount = 0;
-        
         for (const empId of selectedIds) {
           try {
             const existing = appState.workRecords.filter(r => r.employee_id === empId && r.date === date);
-            if (existing.length > 0) {
-              await db.workRecords.update(existing[0].id, { ...data, employee_id: empId });
-            } else {
-              await db.workRecords.create({ id: crypto.randomUUID(), ...data, employee_id: empId });
-            }
+            if (existing.length > 0) await db.workRecords.update(existing[0].id, { ...data, employee_id: empId });
+            else await db.workRecords.create({ id: crypto.randomUUID(), ...data, employee_id: empId });
             await updateArchive(empId, date.substring(0,7));
             successCount++;
-          } catch(e) {
-            console.warn(`فشل إضافة للموظف ${empId}:`, e);
-          }
+          } catch(e) { console.warn(`فشل ${empId}:`, e); }
         }
-        
         showLoading(false);
-        showToast(`تم الإضافة لـ ${successCount} موظف من ${selectedIds.length}`, 'success');
+        showToast(`تم الإضافة لـ ${successCount} من ${selectedIds.length}`, 'success');
         goBack();
       } catch(e) {
         showLoading(false);
@@ -1289,105 +1140,251 @@
     }
 
     // =============================================
-    // صفحة العهدة
+    // صفحة العهدة المطورة
     // =============================================
     async function loadCashPage() {
-      if (!AUTH.isAdmin()) {
-        showBlockedPage();
-        return;
-      }
+      if (!AUTH.isAdmin()) { showBlockedPage(); return; }
       await loadCash();
       const isAdmin = AUTH.isAdmin();
-      
-      let balance = 0;
-      appState.cash.forEach(c => {
-        if (c.type === 'deposit') balance += parseFloat(c.amount)||0;
-        else if (c.type === 'withdraw') balance -= parseFloat(c.amount)||0;
-      });
-      
       const app = document.getElementById('app');
+
+      // احسب الإحصائيات
+      let totalDeposit = 0, totalWithdraw = 0;
+      appState.cash.forEach(c => {
+        const amt = parseFloat(c.amount) || 0;
+        if (c.type === 'deposit' || c.type === 'transfer_in') totalDeposit += amt;
+        else if (c.type === 'withdraw' || c.type === 'transfer_out') totalWithdraw += amt;
+      });
+      const balance = totalDeposit - totalWithdraw;
+
+      const cashCategories = {
+        general: 'عام', salary: 'مرتبات', transport: 'مواصلات',
+        supplies: 'مستلزمات', maintenance: 'صيانة', other: 'أخرى'
+      };
+
+      const getBadge = (type) => {
+        const map = {
+          deposit: { cls: 'deposit', txt: 'إيداع', icon: 'fa-arrow-down' },
+          withdraw: { cls: 'withdraw', txt: 'صرف', icon: 'fa-arrow-up' },
+          transfer_in: { cls: 'transfer_in', txt: 'تحويل وارد', icon: 'fa-exchange-alt' },
+          transfer_out: { cls: 'transfer_out', txt: 'تحويل صادر', icon: 'fa-exchange-alt' }
+        };
+        const m = map[type] || map.withdraw;
+        return `<span class="cash-badge ${m.cls}"><i class="fas ${m.icon}"></i> ${m.txt}</span>`;
+      };
+
       app.innerHTML = `
         <div class="container">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-wallet"></i> العهدة</h1>
+            <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-wallet"></i> إدارة العهدة</h1>
             <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
           </div>
-          
-          <div class="cash-box" style="margin-top:15px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-weight:600;">الرصيد الحالي</span>
-              <span class="balance ${balance < 0 ? 'negative' : ''}">${balance.toFixed(2)} ج.م</span>
+
+          <!-- ملخص -->
+          <div class="cash-summary" style="margin-top:15px;">
+            <div class="card deposit">
+              <div class="lbl"><i class="fas fa-arrow-down"></i> إجمالي الإيداعات</div>
+              <div class="val">${totalDeposit.toFixed(2)} ج.م</div>
             </div>
-            
-            ${isAdmin ? `
-            <div class="row-2" style="margin-top:15px;">
-              <div>
-                <div class="form-group"><label>إيداع</label><input type="number" id="cDeposit" min="0" step="0.01" placeholder="المبلغ"></div>
-                <button class="btn btn-success btn-block" onclick="addCash('deposit')"><i class="fas fa-plus"></i> إيداع</button>
-              </div>
-              <div>
-                <div class="form-group"><label>صرف</label><input type="number" id="cWithdraw" min="0" step="0.01" placeholder="المبلغ"></div>
-                <div class="form-group"><label>البيان</label><input type="text" id="cReason" placeholder="سبب الصرف"></div>
-                <button class="btn btn-danger btn-block" onclick="addCash('withdraw')"><i class="fas fa-minus"></i> صرف</button>
-              </div>
+            <div class="card withdraw">
+              <div class="lbl"><i class="fas fa-arrow-up"></i> إجمالي المصروفات</div>
+              <div class="val">${totalWithdraw.toFixed(2)} ج.م</div>
             </div>
-            ` : `
-            <div style="text-align:center;padding:10px;color:#888;">
-              <i class="fas fa-lock"></i> ليس لديك صلاحية للإيداع أو الصرف
+            <div class="card balance ${balance < 0 ? 'negative' : ''}">
+              <div class="lbl"><i class="fas fa-wallet"></i> الرصيد الحالي</div>
+              <div class="val">${balance.toFixed(2)} ج.م</div>
             </div>
-            `}
           </div>
-          
+
+          <!-- عمليات -->
+          <div class="tabs" id="cashTabs">
+            <button class="tab active" data-tab="tab-deposit"><i class="fas fa-plus-circle"></i> إيداع</button>
+            <button class="tab" data-tab="tab-withdraw"><i class="fas fa-minus-circle"></i> صرف</button>
+            <button class="tab" data-tab="tab-transfer"><i class="fas fa-exchange-alt"></i> تحويل داخلي</button>
+          </div>
+
+          <!-- إيداع -->
+          <div id="tab-deposit" class="tab-content active" style="background:#f8f9fa;border-radius:10px;padding:15px;border:1px solid #e8ecf1;margin-bottom:15px;">
+            <div class="row-2">
+              <div class="form-group"><label>المبلغ</label>
+                <div class="amt-input-group"><input type="number" id="cDeposit" min="0" step="0.01" placeholder="0.00"><span class="currency">ج.م</span></div>
+              </div>
+              <div class="form-group"><label>البيان / المصدر</label><input type="text" id="cDepositReason" placeholder="من أين جاء المبلغ"></div>
+            </div>
+            <button class="btn btn-success btn-block" onclick="addCash('deposit')"><i class="fas fa-plus"></i> تأكيد الإيداع</button>
+          </div>
+
+          <!-- صرف -->
+          <div id="tab-withdraw" class="tab-content" style="background:#f8f9fa;border-radius:10px;padding:15px;border:1px solid #e8ecf1;margin-bottom:15px;">
+            <div class="row-2">
+              <div class="form-group"><label>المبلغ</label>
+                <div class="amt-input-group"><input type="number" id="cWithdraw" min="0" step="0.01" placeholder="0.00"><span class="currency">ج.م</span></div>
+              </div>
+              <div class="form-group"><label>التصنيف</label>
+                <select id="cWithdrawCategory">
+                  ${Object.entries(cashCategories).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="form-group"><label>البيان</label><input type="text" id="cReason" placeholder="سبب الصرف"></div>
+              <div class="form-group"><label>مرتبط بموظف (اختياري)</label>
+                <select id="cWithdrawEmp">
+                  <option value="">— بدون —</option>
+                  ${appState.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-danger btn-block" onclick="addCash('withdraw')"><i class="fas fa-minus"></i> تأكيد الصرف</button>
+          </div>
+
+          <!-- تحويل داخلي -->
+          <div id="tab-transfer" class="tab-content" style="background:#f8f9fa;border-radius:10px;padding:15px;border:1px solid #e8ecf1;margin-bottom:15px;">
+            <p style="font-size:0.85rem;color:#888;margin-bottom:10px;">
+              <i class="fas fa-info-circle"></i> يتم تسجيل عمليتين متطابقتين: صادر + وارد بنفس المرجع.
+            </p>
+            <div class="row-2">
+              <div class="form-group"><label>المبلغ</label>
+                <div class="amt-input-group"><input type="number" id="cTransferAmt" min="0" step="0.01" placeholder="0.00"><span class="currency">ج.م</span></div>
+              </div>
+              <div class="form-group"><label>البيان</label><input type="text" id="cTransferReason" placeholder="سبب التحويل"></div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="addCash('transfer')"><i class="fas fa-exchange-alt"></i> تنفيذ التحويل الداخلي</button>
+          </div>
+
+          <!-- سجل -->
           <div style="background:#fff;border-radius:10px;padding:15px;border:1px solid #e8ecf1;">
             <div class="section-title"><i class="fas fa-list"></i> سجل المعاملات</div>
-            <div class="cash-transactions">
-              ${appState.cash && appState.cash.length > 0 ? 
-                appState.cash.map(c => `
-                  <div class="item">
-                    <span>${c.date}</span>
-                    <span>${c.reason || 'بدون'}</span>
-                    <span class="${c.type === 'deposit' ? 'in' : 'out'}">${c.type === 'deposit' ? '+' : '-'} ${c.amount} ج.م</span>
-                    ${isAdmin ? `<span class="btn btn-danger btn-sm" onclick="deleteCash('${c.id}')" style="cursor:pointer;padding:0 4px;font-size:0.7rem;"><i class="fas fa-trash"></i></span>` : ''}
-                  </div>
-                `).join('') :
-                '<div class="no-data" style="padding:10px;">لا توجد معاملات</div>'
-              }
+            <div class="cash-filters">
+              <input type="text" id="cashSearch" placeholder="🔍 بحث..." oninput="filterCash()">
+              <select id="cashTypeFilter" onchange="filterCash()">
+                <option value="">كل الأنواع</option>
+                <option value="deposit">إيداع</option>
+                <option value="withdraw">صرف</option>
+                <option value="transfer_in">تحويل وارد</option>
+                <option value="transfer_out">تحويل صادر</option>
+              </select>
+              <input type="date" id="cashFromDate" onchange="filterCash()">
+              <input type="date" id="cashToDate" onchange="filterCash()">
+            </div>
+            <div class="cash-transactions" id="cashTransactionsList">
+              ${renderCashList()}
             </div>
           </div>
-          
-          <div class="footer">
-            <i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا
-          </div>
+
+          <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
         </div>
       `;
+
+      // Tabs
+      document.querySelectorAll('#cashTabs .tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('#cashTabs .tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          const target = document.getElementById(tab.dataset.tab);
+          if (target) target.classList.add('active');
+        });
+      });
+    }
+
+    function renderCashList() {
+      const list = appState.cash || [];
+      const categories = {
+        general: 'عام', salary: 'مرتبات', transport: 'مواصلات',
+        supplies: 'مستلزمات', maintenance: 'صيانة', other: 'أخرى'
+      };
+      const typeMap = {
+        deposit: { label: 'إيداع', cls: 'in', sign: '+', icon: 'fa-arrow-down', color: 'var(--success-color)' },
+        withdraw: { label: 'صرف', cls: 'out', sign: '-', icon: 'fa-arrow-up', color: 'var(--danger-color)' },
+        transfer_in: { label: 'تحويل وارد', cls: 'in', sign: '+', icon: 'fa-exchange-alt', color: 'var(--primary-color)' },
+        transfer_out: { label: 'تحويل صادر', cls: 'out', sign: '-', icon: 'fa-exchange-alt', color: '#b26a00' }
+      };
+      if (list.length === 0) return '<div class="no-data" style="padding:15px;">لا توجد معاملات</div>';
+      return list.map(c => {
+        const t = typeMap[c.type] || typeMap.withdraw;
+        const cat = categories[c.category] || '';
+        const emp = c.employee_id ? appState.employees.find(e => e.id === c.employee_id) : null;
+        return `<div class="item" data-type="${c.type}" data-date="${c.date}" data-reason="${(c.reason||'').toLowerCase()}">
+          <span style="min-width:85px;color:#666;font-size:0.75rem;">${c.date || ''}</span>
+          <span style="flex:1;text-align:right;">
+            <i class="fas ${t.icon}" style="color:${t.color};margin-left:4px;"></i>
+            ${c.reason || 'بدون بيان'}
+            ${emp ? `<span style="font-size:0.7rem;color:#888;"> — ${emp.name}</span>` : ''}
+            ${cat ? `<span style="font-size:0.65rem;background:#eef;color:#4361ee;border-radius:8px;padding:1px 5px;margin-right:4px;">${cat}</span>` : ''}
+          </span>
+          <span class="${t.cls}" style="min-width:100px;text-align:left;font-weight:700;">${t.sign} ${(parseFloat(c.amount)||0).toFixed(2)} ج.م</span>
+          <span>
+            <button class="btn btn-danger btn-sm" onclick="deleteCash('${c.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+          </span>
+        </div>`;
+      }).join('');
+    }
+
+    function filterCash() {
+      const search = (document.getElementById('cashSearch')?.value || '').toLowerCase();
+      const type = document.getElementById('cashTypeFilter')?.value || '';
+      const from = document.getElementById('cashFromDate')?.value || '';
+      const to = document.getElementById('cashToDate')?.value || '';
+      document.querySelectorAll('#cashTransactionsList .item').forEach(item => {
+        const matchType = !type || item.dataset.type === type;
+        const matchSearch = !search || (item.dataset.reason || '').includes(search) || item.textContent.toLowerCase().includes(search);
+        const d = item.dataset.date || '';
+        const matchFrom = !from || d >= from;
+        const matchTo = !to || d <= to;
+        item.style.display = (matchType && matchSearch && matchFrom && matchTo) ? 'flex' : 'none';
+      });
     }
 
     async function addCash(type) {
       if (!AUTH.isAdmin()) { showRestrictedModal(); return; }
-      let amount, reason = '';
-      
+      let amount, reason = '', category = 'general', employeeId = null, referenceId = null;
+
       if (type === 'deposit') {
         amount = parseFloat(document.getElementById('cDeposit').value);
+        reason = document.getElementById('cDepositReason').value.trim();
         if (!amount || amount <= 0) { showToast('أدخل مبلغ الإيداع', 'error'); return; }
-      } else {
+        category = 'general';
+      } else if (type === 'withdraw') {
         amount = parseFloat(document.getElementById('cWithdraw').value);
         reason = document.getElementById('cReason').value.trim();
+        category = document.getElementById('cWithdrawCategory').value;
+        const empVal = document.getElementById('cWithdrawEmp').value;
+        employeeId = empVal || null;
         if (!amount || amount <= 0) { showToast('أدخل مبلغ الصرف', 'error'); return; }
         if (!reason) { showToast('أدخل سبب الصرف', 'error'); return; }
+      } else if (type === 'transfer') {
+        amount = parseFloat(document.getElementById('cTransferAmt').value);
+        reason = document.getElementById('cTransferReason').value.trim();
+        if (!amount || amount <= 0) { showToast('أدخل مبلغ التحويل', 'error'); return; }
+        referenceId = crypto.randomUUID();
       }
-      
+
+      const today = new Date().toISOString().split('T')[0];
+
       try {
         showLoading(true, 'جاري المعالجة...');
-        await db.cash.create({
-          id: crypto.randomUUID(),
-          date: new Date().toISOString().split('T')[0],
-          type: type,
-          amount: amount,
-          reason: reason
-        });
+        if (type === 'transfer') {
+          // عمليتان
+          await db.cash.create({
+            id: crypto.randomUUID(), date: today, type: 'transfer_out',
+            amount, reason: reason || 'تحويل داخلي', category: 'general',
+            reference_id: referenceId
+          });
+          await db.cash.create({
+            id: crypto.randomUUID(), date: today, type: 'transfer_in',
+            amount, reason: reason || 'تحويل داخلي', category: 'general',
+            reference_id: referenceId
+          });
+        } else {
+          await db.cash.create({
+            id: crypto.randomUUID(), date: today, type, amount, reason,
+            category, employee_id: employeeId
+          });
+        }
         showLoading(false);
         loadCashPage();
-        showToast(type === 'deposit' ? 'تم الإيداع بنجاح' : 'تم الصرف بنجاح', 'success');
+        showToast('تمت العملية بنجاح ✅', 'success');
       } catch(e) {
         showLoading(false);
         showToast('فشل العملية: ' + e.message, 'error');
@@ -1413,36 +1410,32 @@
     // صفحة الموظف
     // =============================================
     async function loadEmployeePage(id) {
-      if (!AUTH.isAdmin()) {
-        showBlockedPage();
-        return;
-      }
+      if (!AUTH.isAdmin()) { showBlockedPage(); return; }
       const emp = appState.employees.find(e => e.id === id);
       if (!emp) { loadPage('home'); return; }
       await loadEmployeeData(id);
       const s = appState.stats || {};
       const isAdmin = AUTH.isAdmin();
-      
       const app = document.getElementById('app');
+
       app.innerHTML = `
         <div class="container">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px;">
             <h1 style="margin:0;border:none;padding:0;font-size:1.2rem;"><i class="fas fa-user"></i> ${emp.name}</h1>
             <div style="display:flex;gap:8px;align-items:center;">
-              <span style="font-size:0.8rem;color:#888;">${isAdmin ? '👑 مدير' : '👀 مشاهد'}</span>
               <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
               <button class="btn btn-danger btn-sm" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> خروج</button>
             </div>
           </div>
-          
+
           <div style="background:linear-gradient(135deg,#f8f9fa,#e9ecef);border-radius:10px;padding:12px 18px;margin-bottom:15px;border:1px solid #e8ecf1;">
             <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:0.9rem;color:#666;">
-              <span><i class="fas fa-briefcase" style="color:var(--primary-color);"></i> ${emp.position||'لا يوجد'}</span>
+              <span><i class="fas fa-briefcase" style="color:var(--primary-color);"></i> ${emp.position||'—'}</span>
               <span><i class="fas fa-money-bill-wave" style="color:var(--primary-color);"></i> ${emp.salary} ج.م</span>
               <span><i class="fas fa-clock" style="color:var(--primary-color);"></i> ${emp.dailyhours||8} ساعات/يوم</span>
             </div>
           </div>
-          
+
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-bottom:15px;">
             <div style="background:#fff;border:1px solid #e8ecf1;border-radius:8px;padding:6px;text-align:center;">
               <div style="font-size:0.65rem;color:#999;">إجمالي الأيام</div>
@@ -1465,7 +1458,7 @@
               <div style="font-size:1.1rem;font-weight:bold;color:${(s.balance||0)<0?'var(--danger-color)':'var(--primary-color)'};">${(s.balance||0).toFixed(0)}</div>
             </div>
           </div>
-          
+
           <div style="background:#f8f9fa;border-radius:8px;padding:10px 15px;margin-bottom:15px;border:1px solid #e8ecf1;font-size:0.85rem;">
             <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #e8ecf1;">
               <span style="color:#666;">أيام العمل الفعلية</span>
@@ -1479,7 +1472,7 @@
               <span style="color:#666;">أيام الإجازة</span>
               <span style="color:var(--success-color);">${s.vacationDays||0} يوم</span>
             </div>
-            <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #e8ecf1;font-weight:bold;border-bottom-width:2px;">
+            <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #e8ecf1;font-weight:bold;">
               <span style="color:#666;">إجمالي الأيام المدفوعة</span>
               <span style="color:var(--primary-color);">${(s.workDays||0).toFixed(2)} يوم</span>
             </div>
@@ -1508,17 +1501,32 @@
               <span style="color:${(s.balance||0)<0?'var(--danger-color)':'var(--success-color)'};">${(s.balance||0).toFixed(2)} ج.م</span>
             </div>
           </div>
-          
-          ${isAdmin ? `
+
           <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:15px;border:1px solid #e8ecf1;">
-            <div class="section-title"><i class="fas fa-plus-circle"></i> إضافة يوم</div>
+            <div class="section-title"><i class="fas fa-plus-circle"></i> إضافة يوم (نظام 12 ساعة)</div>
             <div class="row-2">
               <div class="form-group"><label>التاريخ</label><input type="date" id="dDate" value="${new Date().toISOString().split('T')[0]}"></div>
               <div class="form-group"><label>الموقع</label><input type="text" id="dSite" placeholder="اسم الموقع"></div>
             </div>
             <div class="row-2">
-              <div class="form-group"><label>الدخول</label><input type="time" id="dStart" value="08:00"></div>
-              <div class="form-group"><label>الخروج</label><input type="time" id="dEnd" value="16:00"></div>
+              <div class="form-group">
+                <label>وقت الدخول</label>
+                <div class="time-12h-wrap">
+                  <input type="number" id="dStartH" min="1" max="12" value="8">
+                  <span class="sep">:</span>
+                  <input type="number" id="dStartM" min="0" max="59" value="0">
+                  <select id="dStartP"><option>AM</option><option>PM</option></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>وقت الخروج</label>
+                <div class="time-12h-wrap">
+                  <input type="number" id="dEndH" min="1" max="12" value="4">
+                  <span class="sep">:</span>
+                  <input type="number" id="dEndM" min="0" max="59" value="0">
+                  <select id="dEndP"><option>AM</option><option selected>PM</option></select>
+                </div>
+              </div>
             </div>
             <div class="row-2">
               <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="dMorning" min="0" step="0.01" value="0"></div>
@@ -1531,14 +1539,14 @@
               <button class="btn btn-danger" onclick="addDay('${id}','unpaid')"><i class="fas fa-calendar-times"></i> غياب</button>
             </div>
           </div>
-          
+
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px;">
             <div style="background:#f8f9fa;border-radius:10px;padding:10px 12px;border:1px solid #e8ecf1;">
               <h4 style="font-size:0.85rem;margin-bottom:6px;"><i class="fas fa-hand-holding-usd"></i> سحب</h4>
               <input type="number" id="wAmount" min="0" step="0.01" placeholder="المبلغ">
-              <button class="btn btn-danger btn-block" onclick="addWithdrawal('${id}')"><i class="fas fa-minus"></i> سحب</button>
+              <button class="btn btn-danger btn-block" onclick="addWithdrawal('${id}')" style="margin-top:6px;"><i class="fas fa-minus"></i> سحب</button>
               <div style="max-height:70px;overflow-y:auto;margin-top:5px;background:#fff;border-radius:6px;border:1px solid #e8ecf1;padding:3px;font-size:0.8rem;">
-                ${appState.withdrawals && appState.withdrawals.length > 0 ? 
+                ${appState.withdrawals && appState.withdrawals.length > 0 ?
                   appState.withdrawals.map(w => `<div style="display:flex;justify-content:space-between;padding:2px 5px;border-bottom:1px solid #f0f0f0;"><span>${w.date} - ${w.amount} ج.م</span><span style="color:var(--danger-color);cursor:pointer;" onclick="deleteWithdrawal('${id}','${w.id}')"><i class="fas fa-trash"></i></span></div>`).join('') :
                   '<div style="padding:5px;color:#999;text-align:center;">لا توجد</div>'
                 }
@@ -1547,22 +1555,17 @@
             <div style="background:#f8f9fa;border-radius:10px;padding:10px 12px;border:1px solid #e8ecf1;">
               <h4 style="font-size:0.85rem;margin-bottom:6px;"><i class="fas fa-gavel"></i> جزاء</h4>
               <input type="number" id="pAmount" min="0" step="0.01" placeholder="القيمة">
-              <input type="text" id="pReason" placeholder="السبب">
-              <button class="btn btn-warning btn-block" onclick="addPenalty('${id}')"><i class="fas fa-plus"></i> إضافة</button>
+              <input type="text" id="pReason" placeholder="السبب" style="margin-top:4px;">
+              <button class="btn btn-warning btn-block" onclick="addPenalty('${id}')" style="margin-top:6px;"><i class="fas fa-plus"></i> إضافة</button>
               <div style="max-height:70px;overflow-y:auto;margin-top:5px;background:#fff;border-radius:6px;border:1px solid #e8ecf1;padding:3px;font-size:0.8rem;">
-                ${appState.penalties && appState.penalties.length > 0 ? 
-                  appState.penalties.map(p => `<div style="display:flex;justify-content:space-between;padding:2px 5px;border-bottom:1px solid #f0f0f0;"><span>${p.date} - ${p.amount} ج.م (${p.reason||'بدون'})</span><span style="color:var(--danger-color);cursor:pointer;" onclick="deletePenalty('${id}','${p.id}')"><i class="fas fa-trash"></i></span></div>`).join('') :
+                ${appState.penalties && appState.penalties.length > 0 ?
+                  appState.penalties.map(p => `<div style="display:flex;justify-content:space-between;padding:2px 5px;border-bottom:1px solid #f0f0f0;"><span>${p.date} - ${p.amount} (${p.reason||'بدون'})</span><span style="color:var(--danger-color);cursor:pointer;" onclick="deletePenalty('${id}','${p.id}')"><i class="fas fa-trash"></i></span></div>`).join('') :
                   '<div style="padding:5px;color:#999;text-align:center;">لا توجد</div>'
                 }
               </div>
             </div>
           </div>
-          ` : `
-          <div style="text-align:center;padding:15px;color:#888;background:#f8f9fa;border-radius:10px;margin-bottom:15px;">
-            <i class="fas fa-lock"></i> ليس لديك صلاحية للإضافة أو التعديل
-          </div>
-          `}
-          
+
           <div style="margin-top:10px;overflow-x:auto;">
             <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" onclick="loadPage('archive','${id}')"><i class="fas fa-archive"></i> الأرشيف</button>
@@ -1570,9 +1573,9 @@
               <button class="export-btn" onclick="exportTable('${id}')"><i class="fas fa-file-export"></i> تصدير</button>
             </div>
             <table>
-              <thead><tr><th>التاريخ</th><th>اليوم</th><th>الموقع</th><th>الدخول</th><th>الخروج</th><th>مواصلات</th><th>البدل</th><th>النوع</th>${isAdmin ? '<th></th>' : ''}</tr></thead>
+              <thead><tr><th>التاريخ</th><th>اليوم</th><th>الموقع</th><th>الدخول</th><th>الخروج</th><th>مواصلات</th><th>البدل</th><th>النوع</th><th></th></tr></thead>
               <tbody>
-                ${appState.workRecords && appState.workRecords.length > 0 ? 
+                ${appState.workRecords && appState.workRecords.length > 0 ?
                   appState.workRecords.map(r => {
                     const days = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
                     const d = new Date(r.date);
@@ -1584,21 +1587,19 @@
                       <td>${r.sitename||'-'}</td>
                       <td>${r.starttime||'-'}</td>
                       <td>${r.endtime||'-'}</td>
-                      <td>${(parseFloat(r.morningtransport)||0)+(parseFloat(r.eveningtransport)||0)||'-'}</td>
+                      <td>${((parseFloat(r.morningtransport)||0)+(parseFloat(r.eveningtransport)||0))||'-'}</td>
                       <td>${r.allowance||'-'}</td>
                       <td>${type}</td>
-                      ${isAdmin ? `<td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${id}','${r.id}')"><i class="fas fa-trash"></i></button></td>` : ''}
+                      <td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${id}','${r.id}')"><i class="fas fa-trash"></i></button></td>
                     </tr>`;
                   }).join('') :
-                  `<tr><td colspan="${isAdmin ? 9 : 8}" class="no-data">لا توجد سجلات</td></tr>`
+                  `<tr><td colspan="9" class="no-data">لا توجد سجلات</td></tr>`
                 }
               </tbody>
             </table>
           </div>
-          
-          <div class="footer">
-            <i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا
-          </div>
+
+          <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
         </div>
       `;
     }
@@ -1607,14 +1608,16 @@
       if (!AUTH.isAdmin()) { showRestrictedModal(); return; }
       const date = document.getElementById('dDate').value;
       if (!date) { showToast('أدخل التاريخ', 'error'); return; }
+      const start = readTime12('dStartH','dStartM','dStartP');
+      const end = readTime12('dEndH','dEndM','dEndP');
       const data = {
         employee_id: id, date, type,
         sitename: document.getElementById('dSite').value,
-        starttime: document.getElementById('dStart').value,
-        endtime: document.getElementById('dEnd').value,
-        morningtransport: parseFloat(document.getElementById('dMorning').value)||0,
-        eveningtransport: parseFloat(document.getElementById('dEvening').value)||0,
-        allowance: parseFloat(document.getElementById('dAllowance').value)||0
+        starttime: start,
+        endtime: end,
+        morningtransport: parseFloat(document.getElementById('dMorning').value) || 0,
+        eveningtransport: parseFloat(document.getElementById('dEvening').value) || 0,
+        allowance: parseFloat(document.getElementById('dAllowance').value) || 0
       };
       if (type === 'work' && (!data.starttime || !data.endtime)) { showToast('أدخل وقت الدخول والخروج', 'error'); return; }
       try {
@@ -1631,10 +1634,10 @@
         await loadEmployeeData(id);
         showLoading(false);
         loadPage('employee', id);
-        showToast(type === 'work' ? 'تم إضافة يوم العمل' : type === 'vacation' ? 'تم إضافة الإجازة (مدفوعة)' : 'تم إضافة الغياب (خصم يوم)', 'success');
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل الإضافة: ' + e.message, 'error'); 
+        showToast('تمت الإضافة ✅', 'success');
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل الإضافة: ' + e.message, 'error');
       }
     }
 
@@ -1650,9 +1653,9 @@
         showLoading(false);
         loadPage('employee', empId);
         showToast('تم الحذف', 'success');
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل الحذف: ' + e.message, 'error'); 
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل الحذف: ' + e.message, 'error');
       }
     }
 
@@ -1668,25 +1671,25 @@
         showLoading(false);
         loadPage('employee', id);
         showToast('تم السحب', 'success');
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل السحب: ' + e.message, 'error'); 
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل السحب: ' + e.message, 'error');
       }
     }
 
     async function deleteWithdrawal(empId, wId) {
       if (!AUTH.isAdmin()) { showRestrictedModal(); return; }
       if (!confirm('حذف هذا السحب؟')) return;
-      try { 
-        showLoading(true, 'جاري الحذف...'); 
-        await db.withdrawals.delete(wId); 
-        await loadEmployeeData(empId); 
-        showLoading(false); 
-        loadPage('employee', empId); 
-        showToast('تم الحذف', 'success'); 
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل الحذف: ' + e.message, 'error'); 
+      try {
+        showLoading(true, 'جاري الحذف...');
+        await db.withdrawals.delete(wId);
+        await loadEmployeeData(empId);
+        showLoading(false);
+        loadPage('employee', empId);
+        showToast('تم الحذف', 'success');
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل الحذف: ' + e.message, 'error');
       }
     }
 
@@ -1694,30 +1697,22 @@
       if (!AUTH.isAdmin()) { showRestrictedModal(); return; }
       const amount = parseFloat(document.getElementById('pAmount').value);
       const reason = document.getElementById('pReason').value.trim();
-      
-      if (!amount || amount <= 0) { showToast('أدخل قيمة صحيحة للجزاء', 'error'); return; }
+      if (!amount || amount <= 0) { showToast('أدخل قيمة صحيحة', 'error'); return; }
       if (!reason) { showToast('أدخل سبب الجزاء', 'error'); return; }
-      
       try {
-        showLoading(true, 'جاري إضافة الجزاء...');
-        
+        showLoading(true, 'جاري الإضافة...');
         const newPenalty = {
-          id: crypto.randomUUID(),
-          employee_id: id,
+          id: crypto.randomUUID(), employee_id: id,
           date: new Date().toISOString().split('T')[0],
-          amount: amount,
-          reason: reason
+          amount, reason
         };
-        
         await db.penalties.create(newPenalty);
         await loadEmployeeData(id);
-        
         showLoading(false);
         loadPage('employee', id);
-        showToast('تم إضافة الجزاء بنجاح ✅', 'success');
-      } catch(e) { 
+        showToast('تم إضافة الجزاء ✅', 'success');
+      } catch(e) {
         showLoading(false);
-        console.error('خطأ في إضافة الجزاء:', e);
         showToast('تم حفظ الجزاء محلياً ✅', 'success');
         await loadEmployeeData(id);
         loadPage('employee', id);
@@ -1727,16 +1722,16 @@
     async function deletePenalty(empId, pId) {
       if (!AUTH.isAdmin()) { showRestrictedModal(); return; }
       if (!confirm('حذف هذا الجزاء؟')) return;
-      try { 
-        showLoading(true, 'جاري حذف الجزاء...'); 
-        await db.penalties.delete(pId); 
-        await loadEmployeeData(empId); 
-        showLoading(false); 
-        loadPage('employee', empId); 
-        showToast('تم حذف الجزاء', 'success'); 
-      } catch(e) { 
-        showLoading(false); 
-        showToast('تم حذف الجزاء محلياً', 'success'); 
+      try {
+        showLoading(true, 'جاري الحذف...');
+        await db.penalties.delete(pId);
+        await loadEmployeeData(empId);
+        showLoading(false);
+        loadPage('employee', empId);
+        showToast('تم الحذف', 'success');
+      } catch(e) {
+        showLoading(false);
+        showToast('تم الحذف محلياً', 'success');
         await loadEmployeeData(empId);
         loadPage('employee', empId);
       }
@@ -1771,10 +1766,7 @@
     }
 
     async function loadArchivePage(id) {
-      if (!AUTH.isAdmin()) {
-        showBlockedPage();
-        return;
-      }
+      if (!AUTH.isAdmin()) { showBlockedPage(); return; }
       const emp = appState.employees.find(e => e.id === id);
       if (!emp) { loadPage('home'); return; }
       try {
@@ -1789,7 +1781,6 @@
               <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-archive"></i> الأرشيف - ${emp.name}</h1>
               <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
             </div>
-            
             ${appState.monthlyArchives.length === 0 ? '<div class="empty-state"><i class="far fa-folder-open"></i><p>لا توجد سجلات</p></div>' :
               appState.monthlyArchives.map(a => {
                 const [y,m] = a.month.split('-');
@@ -1809,15 +1800,12 @@
                 </div>`;
               }).join('')
             }
-            
-            <div class="footer">
-              <i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا
-            </div>
+            <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
           </div>
         `;
-      } catch(e) { 
-        showLoading(false); 
-        showToast('فشل التحميل', 'error'); 
+      } catch(e) {
+        showLoading(false);
+        showToast('فشل التحميل', 'error');
       }
     }
 
@@ -1841,7 +1829,7 @@
         .stat .lbl{color:#888;font-size:0.8rem}
         .stat .val{font-size:1.2rem;font-weight:bold}
         .positive{color:#28a745}.negative{color:#dc3545}
-</style></head><body>
+        </style></head><body>
         <h2>${emp.name}</h2>
         <div class="stats">
           <div class="stat"><div class="lbl">إجمالي الأيام</div><div class="val">${(s.workDays||0).toFixed(2)}</div></div>
@@ -1856,17 +1844,15 @@
     }
 
     // =============================================
-    // تهيئة التطبيق
+    // تهيئة
     // =============================================
     document.addEventListener('DOMContentLoaded', function() {
       Navigation.init();
-      
       if (AUTH.loadSession()) {
         if (AUTH.isAdmin()) {
           Navigation.push('home');
           loadHomePage();
         } else {
-          // viewer محظور مباشرة
           showBlockedPage();
         }
       } else {
