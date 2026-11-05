@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة الموظفين</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#4361ee; --primary-dark:#3f37c9; --accent:#4895ef;
+  --success:#28a745; --danger:#dc3545; --warning:#ff9800; --info:#17a2b8;
+  --dark:#212529; --gray:#6c757d; --light:#f0f2f5; --border:#e8ecf1;
+  --radius:12px; --shadow:0 2px 12px rgba(0,0,0,.06); --trans:.25s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--light);color:var(--dark);line-height:1.6;min-height:100vh}
+.container{max-width:1100px;margin:15px auto;background:#fff;padding:20px 25px;border-radius:var(--radius);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.container::before{content:'';position:absolute;top:0;right:0;width:100%;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+h1{color:var(--primary);font-size:1.5rem;margin-bottom:20px;padding-bottom:8px;border-bottom:2px solid rgba(67,97,238,.15)}
+h1 i{margin-left:8px}
+.btn{padding:6px 14px;border-radius:20px;font-weight:500;font-size:.85rem;border:none;cursor:pointer;transition:var(--trans);display:inline-flex;align-items:center;gap:5px;font-family:inherit}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover:not(:disabled){background:var(--primary-dark)}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover:not(:disabled){background:#218838}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover:not(:disabled){background:#c82333}
+.btn-warning{background:var(--warning);color:#fff}.btn-warning:hover:not(:disabled){background:#e68900}
+.btn-secondary{background:var(--gray);color:#fff}.btn-secondary:hover:not(:disabled){background:#5a6268}
+.btn-info{background:var(--info);color:#fff}.btn-info:hover:not(:disabled){background:#138496}
+.btn-sm{padding:3px 10px;font-size:.75rem}
+.btn-block{width:100%;justify-content:center;padding:10px}
+.form-group{margin-bottom:12px}
+label{display:block;font-weight:600;font-size:.85rem;color:#555;margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid #dce1e8;border-radius:8px;font-family:inherit;font-size:.95rem;transition:var(--trans);background:#fafbfc}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(67,97,238,.1);background:#fff}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.section-title{font-size:1rem;color:#2c3e50;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid var(--primary)}
+.section-title i{margin-left:6px}
+.employee-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;transition:var(--trans)}
+.employee-card:hover{border-color:var(--primary);box-shadow:0 2px 8px rgba(67,97,238,.1)}
+.employee-name{font-weight:600;font-size:.95rem}
+.employee-name i{margin-left:8px;color:var(--primary)}
+.employee-actions{display:flex;gap:5px}
+.empty-state{text-align:center;padding:40px 20px;color:#999}
+.empty-state i{font-size:2.5rem;color:#ddd;margin-bottom:10px;display:block}
+.footer{text-align:center;margin-top:25px;padding-top:12px;border-top:1px solid var(--border);color:#999;font-size:.8rem}
+.footer i{color:var(--primary)}
+.loading{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;justify-content:center;align-items:center;flex-direction:column;color:#fff}
+.loading.active{display:flex}
+.spinner{width:40px;height:40px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:10px;z-index:10000;font-weight:600;box-shadow:0 4px 15px rgba(0,0,0,.2);animation:slideDown .3s;max-width:90%}
+.toast.success{background:var(--success);color:#fff}
+.toast.error{background:var(--danger);color:#fff}
+.toast.info{background:var(--info);color:#fff}
+.toast.warning{background:var(--warning);color:#fff}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;display:none;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal-box{background:#fff;border-radius:15px;padding:30px;max-width:420px;text-align:center;animation:slideUp .3s}
+.modal-box .emoji{font-size:4rem;margin-bottom:10px}
+.modal-box h3{margin-bottom:10px;color:var(--dark)}
+.modal-box p{color:#666;margin-bottom:15px;line-height:1.8}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.login-box{max-width:400px;margin:50px auto;background:#fff;padding:35px 30px;border-radius:var(--radius);box-shadow:var(--shadow);text-align:center}
+.login-box .logo{font-size:3rem;color:var(--primary);margin-bottom:15px}
+.login-box h2{margin-bottom:20px}
+.login-box .form-group{text-align:right}
+.login-box .footer-text{margin-top:20px;font-size:.85rem;color:#888;border-top:1px solid #eee;padding-top:15px}
+.login-box .footer-text i{color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;border-radius:8px;overflow:hidden}
+th,td{border:1px solid var(--border);padding:7px 9px;text-align:center}
+th{background:#2c3e50;color:#fff;font-weight:600;font-size:.8rem}
+tr:nth-child(even){background:#fafbfc}
+tr:hover{background:#f0f4ff}
+.no-data{text-align:center;padding:20px;color:#999}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
+.badge-work{background:rgba(67,97,238,.12);color:var(--primary)}
+.badge-vacation{background:rgba(40,167,69,.12);color:var(--success)}
+.badge-unpaid{background:rgba(220,53,69,.12);color:var(--danger)}
+/* كاش */
+.cash-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:15px}
+.cash-stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;transition:var(--trans)}
+.cash-stat:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.cash-stat .lbl{font-size:.75rem;color:#888;margin-bottom:4px}
+.cash-stat .val{font-size:1.2rem;font-weight:bold}
+.cash-stat .val.positive{color:var(--success)}
+.cash-stat .val.negative{color:var(--danger)}
+.cash-stat .val.primary{color:var(--primary)}
+.cash-stat .val.warning{color:var(--warning)}
+.cash-two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+.cash-panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px;overflow:hidden}
+.cash-panel.deposits{border-top:4px solid var(--success)}
+.cash-panel.withdrawals{border-top:4px solid var(--danger)}
+.cash-panel h3{font-size:1rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.cash-panel.deposits h3 i{color:var(--success)}
+.cash-panel.withdrawals h3 i{color:var(--danger)}
+.cash-panel .total{font-size:1.1rem;font-weight:bold}
+.cash-panel.deposits .total{color:var(--success)}
+.cash-panel.withdrawals .total{color:var(--danger)}
+.cash-list{max-height:320px;overflow-y:auto;border-radius:8px;background:#fafbfc;padding:6px;margin-top:8px}
+.cash-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #eee;font-size:.82rem;background:#fff;border-radius:6px;margin-bottom:4px}
+.cash-item:last-child{margin-bottom:0;border-bottom:none}
+.cash-item .info{flex:1}
+.cash-item .info .main{font-weight:600;color:#333}
+.cash-item .info .sub{font-size:.72rem;color:#999;margin-top:2px}
+.cash-item .amount{font-weight:bold;font-size:.9rem}
+.cash-item .amount.in{color:var(--success)}
+.cash-item .amount.out{color:var(--danger)}
+.cash-item .del{color:var(--danger);cursor:pointer;padding:4px;opacity:.7;transition:var(--trans)}
+.cash-item .del:hover{opacity:1;transform:scale(1.15)}
+.cash-form-inner{background:#f8f9fa;border-radius:10px;padding:12px;margin-top:10px;border:1px solid var(--border)}
+@media(max-width:768px){
+  .container{padding:12px 15px;margin:8px}
+  .row-2,.row-3{grid-template-columns:1fr}
+  table{font-size:.75rem}
+  th,td{padding:4px}
+  .employee-card{flex-direction:column;align-items:flex-start;gap:6px}
+  .employee-actions{align-self:flex-end}
+  .cash-two-col{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .container{padding:8px 10px}
+  .login-box{margin:20px 10px;padding:20px}
+  .cash-summary{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="loading" id="loading"><div class="spinner"></div><span id="loadingText">جاري التحميل...</span></div>
+<div class="modal-overlay" id="restrictedModal">
+  <div class="modal-box">
+    <div class="emoji">🔒</div>
+    <h3>غير مصرح</h3>
+    <p>ليس لديك صلاحية لاستخدام هذا الزر. هذه الصفحة للعرض فقط.</p>
+    <button class="btn btn-primary" onclick="closeModal()">فهمت</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* =============================================
+   1) الثوابت والإعدادات
+   ============================================= */
+const DB_CONFIG = {
+  url:'https://cqbjwyizxnawdylnfhtp.supabase.co/rest/v1',
+  key:'sb_publishable_HBDcceUZBNBf1VtX2AEHag_WYMcvHlW',
+  get headers(){return {'apikey':this.key,'Authorization':`Bearer ${this.key}`,'Content-Type':'application/json','Prefer':'return=representation'}}
+};
+
+const AUTH = {
+  PASSWORDS:{admin:['SK_A803'], viewer:['Amr@26','Mns@26']},
+  role:null,
+  login(pwd){
+    if(this.PASSWORDS.admin.includes(pwd)){this.role='admin';return 'admin'}
+    if(this.PASSWORDS.viewer.includes(pwd)){this.role='viewer';return 'viewer'}
+    return null;
+  },
+  logout(){this.role=null;localStorage.removeItem('auth_role');Navigation.clear()},
+  isAdmin(){return this.role==='admin'},
+  isViewer(){return this.role==='viewer'},
+  isLoggedIn(){return !!this.role},
+  save(){localStorage.setItem('auth_role',this.role)},
+  load(){const r=localStorage.getItem('auth_role');if(r==='admin'||r==='viewer'){this.role=r;return true}return false},
+  guard(){ // للتحقق من صلاحية الأدمن
+    if(!this.isAdmin()){showToast('غير مصرح لك باستخدام هذا الإجراء. هذه الصفحة للعرض فقط.','error');return false}
+    return true;
+  }
+};
+
+/* =============================================
+   2) نظام التنقل + زر الرجوع (History API)
+   ============================================= */
+const Navigation = {
+  current:{page:'home',id:null},
+  init(){
+    // اعتراض زر الرجوع في المتصفح/الهاتف
+    window.addEventListener('popstate',e=>{
+      if(e.state && e.state.page){
+        renderPage(e.state.page, e.state.id, true); // بدون push
+      } else {
+        // لو مفيش state → نرجع للرئيسية أو نخرج
+        if(AUTH.isLoggedIn()){
+          if(this.current.page==='home' && e.state===null){
+            // خروج من الموقع
+            AUTH.logout(); loadLoginPage();
+          } else {
+            goBack();
+          }
+        }
+      }
+    });
+  },
+  push(page,id=null){
+    this.current={page,id};
+    history.pushState({page,id},'','#'+page+(id?('/'+id):''));
+  },
+  replace(page,id=null){
+    this.current={page,id};
+    history.replaceState({page,id},'','#'+page+(id?('/'+id):''));
+  },
+  back(){
+    history.back();
+  },
+  clear(){this.current={page:'home',id:null};history.replaceState(null,'','#home')}
+};
+
+/* =============================================
+   3) طبقة قاعدة البيانات + LocalStorage Fallback
+   ============================================= */
+const LocalDB = {
+  KEY:'app_cache_v3',
+  load(){
+    try{return JSON.parse(localStorage.getItem(this.KEY)||'{}')}catch(e){return{}}
+  },
+  save(data){try{localStorage.setItem(this.KEY,JSON.stringify(data))}catch(e){}},
+  set(table,rows){const d=this.load();d[table]=rows;this.save(d)},
+  get(table){return this.load()[table]||[]}
+};
+
+async function dbFetch(path,opt={}){
+  const url=`${DB_CONFIG.url}/${path}`;
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+    const res=await fetch(url,{...opt,headers:{...DB_CONFIG.headers,...(opt.headers||{})},signal:ctrl.signal});
+    clearTimeout(timer);
+    if(!res.ok){
+      const txt=await res.text();
+      throw new Error(`DB ${res.status}: ${txt}`);
+    }
+    const txt=await res.text();
+    return txt?JSON.parse(txt):[];
+  }catch(err){
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
+/* =============================================
+   4) دوال CRUD مع Fallback ذكي
+   ============================================= */
+const DB = {
+  async list(table,query=''){
+    try{
+      const rows=await dbFetch(`${table}?${query}`);
+      LocalDB.set(table,rows);
+      return rows;
+    }catch(err){
+      console.error(`[DB ERROR] تحميل ${table}:`,err.message);
+      const cached=LocalDB.get(table);
+      if(cached.length){
+        showToast(`⚠️ قاعدة البيانات غير متصلة، يتم عرض بيانات محفوظة من "${table}"`,'warning');
+        return cached;
+      }
+      showToast(`❌ فشل تحميل "${table}": ${err.message}`,'error');
+      return [];
+    }
+  },
+  async create(table,data){
+    try{
+      const rows=await dbFetch(table,{method:'POST',body:JSON.stringify(data)});
+      const arr=Array.isArray(rows)?rows:[rows];
+      const cache=LocalDB.get(table);
+      LocalDB.set(table,[...arr,...cache]);
+      return arr[0];
+    }catch(err){
+      console.error(`[DB ERROR] إنشاء ${table}:`,err.message);
+      showToast(`❌ فشل الحفظ في "${table}": ${err.message}`,'error');
+      throw err;
+    }
+  },
+  async update(table,id,data){
+    try{
+      const rows=await dbFetch(`${table}?id=eq.${id}`,{method:'PATCH',body:JSON.stringify(data)});
+      const arr=Array.isArray(rows)?rows:[rows];
+      const cache=LocalDB.get(table).map(x=>x.id===id?{...x,...data}:x);
+      LocalDB.set(table,cache);
+      return arr[0];
+    }catch(err){
+      console.error(`[DB ERROR] تحديث ${table}:`,err.message);
+      showToast(`❌ فشل التحديث: ${err.message}`,'error');
+      throw err;
+    }
+  },
+  async remove(table,id){
+    try{
+      await dbFetch(`${table}?id=eq.${id}`,{method:'DELETE'});
+      LocalDB.set(table,LocalDB.get(table).filter(x=>x.id!==id));
+    }catch(err){
+      console.error(`[DB ERROR] حذف ${table}:`,err.message);
+      showToast(`❌ فشل الحذف: ${err.message}`,'error');
+      throw err;
+    }
+  },
+  async upsert(table,data){
+    try{
+      const rows=await dbFetch(table,{method:'POST',body:JSON.stringify(data),headers:{'Prefer':'return=representation,resolution=merge-duplicates'}});
+      return rows;
+    }catch(err){
+      console.warn(`[DB ERROR] upsert ${table}:`,err.message);
+      return [];
+    }
+  }
+};
+
+/* =============================================
+   5) دوال مساعدة
+   ============================================= */
+const state={employees:[],workRecords:[],withdrawals:[],penalties:[],cash:[],archives:[],stats:null,currentEmpId:null};
+
+function showLoading(s,msg='جاري التحميل...'){const el=document.getElementById('loading');document.getElementById('loadingText').textContent=msg;el.classList.toggle('active',s)}
+function showToast(msg,type='success'){const el=document.createElement('div');el.className=`toast ${type}`;el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),3500)}
+function closeModal(){document.getElementById('restrictedModal').classList.remove('active')}
+function showRestricted(){document.getElementById('restrictedModal').classList.add('active')}
+function fmt(n){return(parseFloat(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function today(){return new Date().toISOString().split('T')[0]}
+
+/* =============================================
+   6) تحويل الوقت من 12 ساعة إلى 24 (لحساب الساعات الإضافية)
+   ============================================= */
+function to12(time24){
+  if(!time24) return '';
+  const [h,m]=time24.split(':').map(Number);
+  const period=h>=12?'PM':'AM';
+  const h12=h%12||12;
+  return `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${period}`;
+}
+function to24(time12){
+  if(!time12) return '';
+  const match=time12.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if(!match) return time12;
+  let [,h,m,period]=match;
+  h=parseInt(h);m=parseInt(m);
+  if(period){
+    period=period.toUpperCase();
+    if(period==='PM'&&h!==12)h+=12;
+    if(period==='AM'&&h===12)h=0;
+  }
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+function calcOvertimeHours(start24,end24,daily){
+  if(!start24||!end24) return 0;
+  const [sh,sm]=start24.split(':').map(Number);
+  const [eh,em]=end24.split(':').map(Number);
+  let mins=eh*60+em-(sh*60+sm);
+  if(mins<0) mins+=1440;
+  const total=mins/60;
+  return Math.max(0,total-(daily||8));
+}
+
+/* =============================================
+   7) حساب الإحصائيات (مع أجر الساعة الإضافية)
+   ============================================= */
+function calcStats(records,withdrawals,penalties,emp){
+  const dailyHours=emp?.dailyhours||8;
+  const salary=emp?.salary||0;
+  const dailyRate=salary/30;
+  const otRate=emp?.overtime_rate||0;
+  
+  let workDays=0,vacationDays=0,unpaidDays=0;
+  let overtimeHours=0,totalAllowance=0,totalTransport=0;
+  
+  (records||[]).forEach(r=>{
+    if(r.type==='vacation'){vacationDays++;return}
+    if(r.type==='unpaid'){unpaidDays++;return}
+    workDays++;
+    totalTransport+=(parseFloat(r.morningtransport)||0)+(parseFloat(r.eveningtransport)||0);
+    totalAllowance+=parseFloat(r.allowance)||0;
+    if(r.starttime&&r.endtime){
+      const extra=calcOvertimeHours(r.starttime,r.endtime,dailyHours);
+      if(extra>0) overtimeHours+=extra;
+    }
+  });
+  
+  const extraDays=overtimeHours/dailyHours;
+  const overtimePay=overtimeHours*otRate;
+  const paidDays=workDays+extraDays+vacationDays;
+  const baseEarnings=paidDays*dailyRate;
+  const totalEarnings=baseEarnings+overtimePay+totalAllowance+totalTransport;
+  
+  let totalWithdrawals=0;(withdrawals||[]).forEach(w=>totalWithdrawals+=parseFloat(w.amount)||0);
+  let totalPenalties=0;(penalties||[]).forEach(p=>totalPenalties+=parseFloat(p.amount)||0);
+  const totalDeductions=totalWithdrawals+totalPenalties;
+  const balance=totalEarnings-totalDeductions;
+  
+  return{workDays:paidDays,normalWorkDays:workDays,extraDays,overtimeHours,overtimePay,vacationDays,unpaidDays,
+    totalEarnings,baseEarnings,totalWithdrawals,totalPenalties,totalDeductions,balance,totalAllowance,totalTransport};
+}
+
+/* =============================================
+   8) تحميل البيانات الأساسية
+   ============================================= */
+async function loadEmployees(){
+  state.employees=await DB.list('employees','select=*&order=created_at.asc');
+  return state.employees;
+}
+async function loadEmployeeData(id){
+  showLoading(true,'جاري تحميل البيانات...');
+  const [r,w,p]=await Promise.all([
+    DB.list('work_records',`employee_id=eq.${id}&order=date.asc`),
+    DB.list('withdrawals',`employee_id=eq.${id}&order=date.desc`),
+    DB.list('penalties',`employee_id=eq.${id}&order=date.desc`)
+  ]);
+  state.workRecords=r;state.withdrawals=w;state.penalties=p;
+  const emp=state.employees.find(e=>e.id===id);
+  if(emp) state.stats=calcStats(r,w,p,emp);
+  showLoading(false);
+  return state.stats;
+}
+async function loadCash(){
+  state.cash=await DB.list('cash_accounts','select=*&order=date.desc&order=created_at.desc');
+  return state.cash;
+}
+
+/* =============================================
+   9) الصفحات
+   ============================================= */
+function loadPage(page,id=null,fromPop=false){
+  if(!AUTH.isLoggedIn()){loadLoginPage();return}
+  if(!fromPop) Navigation.push(page,id);
+  else Navigation.replace(page,id);
+  renderPage(page,id);
+}
+
+function renderPage(page,id=null){
+  state.currentEmpId=id;
+  switch(page){
+    case 'home': loadHomePage();break;
+    case 'add': loadAddEdit();break;
+    case 'edit': loadAddEdit(id);break;
+    case 'employee': loadEmployeePage(id);break;
+    case 'archive': loadArchivePage(id);break;
+    case 'multi': loadMultiSelect();break;
+    case 'cash': loadCashPage();break;
+    default: loadHomePage();
+  }
+}
+
+function goBack(){
+  if(Navigation.current.page==='home'){
+    AUTH.logout();loadLoginPage();return;
+  }
+  Navigation.back();
+}
+
+/* =============================================
+   10) صفحة تسجيل الدخول
+   ============================================= */
+function loadLoginPage(){
+  const app=document.getElementById('app');
+  app.innerHTML=`
+    <div class="login-box">
+      <div class="logo"><i class="fas fa-users-cog"></i></div>
+      <h2>تسجيل الدخول</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-sign-in-alt"></i> دخول</button>
+      </form>
+      <div class="footer-text"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
+    </div>`;
+  document.getElementById('loginForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const pwd=document.getElementById('loginPassword').value;
+    const role=AUTH.login(pwd);
+    if(role){
+      AUTH.save();
+      Navigation.clear();
+      Navigation.push('home');
+      showToast(role==='admin'?'مرحباً أيها المدير 👑':'مرحباً بك 👀','success');
+      loadHomePage();
+    } else showToast('كلمة مرور خاطئة ❌','error');
+  });
+}
+
+function logoutUser(){
+  AUTH.logout();
+  Navigation.clear();
+  loadLoginPage();
+  showToast('تم تسجيل الخروج 👋','info');
+}
+
+/* =============================================
+   11) الصفحة الرئيسية
+   ============================================= */
+async function loadHomePage(){
+  const app=document.getElementById('app');
+  showLoading(true,'جاري التحميل...');
+  await loadEmployees();
+  showLoading(false);
+  const isAdmin=AUTH.isAdmin();
+  
+  app.innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-users-cog"></i> إدارة الموظفين</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:.8rem;color:#888;background:#f0f2f5;padding:4px 10px;border-radius:12px;">${isAdmin?'👑 مدير':'👀 مشاهد'}</span>
+          <button class="btn btn-danger btn-sm" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+        </div>
+      </div>
+      
+      <div style="display:flex;gap:10px;margin:15px 0;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="tryAction('add')"><i class="fas fa-user-plus"></i> إضافة موظف</button>
+        <button class="btn btn-success" onclick="tryAction('multi')"><i class="fas fa-users"></i> إضافة جماعية</button>
+        <button class="btn btn-warning" onclick="loadPage('cash')"><i class="fas fa-wallet"></i> العهدة</button>
+      </div>
+      
+      <div>
+        ${state.employees.length===0?
+          '<div class="empty-state"><i class="far fa-folder-open"></i><p>لا يوجد موظفين</p></div>':
+          state.employees.map(e=>`
+            <div class="employee-card">
+              <div class="employee-name"><i class="fas fa-user-tie"></i> ${e.name}</div>
+              <div class="employee-actions">
+                <button class="btn btn-primary btn-sm" onclick="loadPage('employee','${e.id}')"><i class="fas fa-eye"></i></button>
+                ${isAdmin?`
+                  <button class="btn btn-warning btn-sm" onclick="loadPage('edit','${e.id}')"><i class="fas fa-edit"></i></button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteEmp('${e.id}')"><i class="fas fa-trash"></i></button>
+                `:`
+                  <button class="btn btn-secondary btn-sm" onclick="showRestricted()"><i class="fas fa-lock"></i></button>
+                `}
+              </div>
+            </div>
+          `).join('')
+        }
+      </div>
+      <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
+    </div>`;
+}
+
+// زر محمي: لو مش أدمن → رسالة
+function tryAction(page){
+  if(!AUTH.guard()) return;
+  loadPage(page);
+}
+
+async function deleteEmp(id){
+  if(!AUTH.guard()) return;
+  if(!confirm('تأكيد حذف الموظف وجميع بياناته؟')) return;
+  try{
+    showLoading(true,'جاري الحذف...');
+    await DB.remove('employees',id);
+    await loadEmployees();
+    showLoading(false);
+    loadHomePage();
+    showToast('تم الحذف','success');
+  }catch(e){showLoading(false)}
+}
+
+/* =============================================
+   12) إضافة/تعديل موظف
+   ============================================= */
+function loadAddEdit(id=null){
+  if(!AUTH.guard()) return;
+  const isEdit=id!==null;
+  const emp=isEdit?state.employees.find(e=>e.id===id):null;
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-user-${isEdit?'edit':'plus'}"></i> ${isEdit?'تعديل':'إضافة'} موظف</h1>
+        <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+      </div>
+      <form id="empForm" style="margin-top:15px;">
+        <div class="form-group"><label>الاسم *</label><input type="text" id="fName" required value="${emp?.name||''}"></div>
+        <div class="form-group"><label>الوظيفة</label><input type="text" id="fPosition" value="${emp?.position||''}"></div>
+        <div class="row-2">
+          <div class="form-group"><label>الراتب الشهري</label><input type="number" id="fSalary" min="0" step="0.01" value="${emp?.salary||6000}"></div>
+          <div class="form-group"><label>ساعات العمل اليومية</label><input type="number" id="fHours" min="1" max="24" value="${emp?.dailyhours||8}"></div>
+        </div>
+        <div class="form-group"><label>سعر الساعة الإضافية (ج.م) ⭐</label><input type="number" id="fOtRate" min="0" step="0.01" value="${emp?.overtime_rate||0}" placeholder="مثال: 30"></div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save"></i> ${isEdit?'تحديث':'حفظ'}</button>
+      </form>
+      <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
+    </div>`;
+  
+  document.getElementById('empForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=document.getElementById('fName').value.trim();
+    if(!name){showToast('أدخل اسم الموظف','error');return}
+    const data={
+      name,
+      position:document.getElementById('fPosition').value.trim(),
+      salary:parseFloat(document.getElementById('fSalary').value)||0,
+      dailyhours:parseInt(document.getElementById('fHours').value)||8,
+      overtime_rate:parseFloat(document.getElementById('fOtRate').value)||0
+    };
+    try{
+      showLoading(true,isEdit?'جاري التحديث...':'جاري الحفظ...');
+      if(isEdit) await DB.update('employees',id,data);
+      else await DB.create('employees',data);
+      await loadEmployees();
+      showLoading(false);
+      showToast(isEdit?'تم التحديث':'تم الإضافة','success');
+      goBack();
+    }catch(e){showLoading(false)}
+  });
+}
+
+/* =============================================
+   13) الإضافة الجماعية
+   ============================================= */
+async function loadMultiSelect(){
+  if(!AUTH.guard()) return;
+  await loadEmployees();
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-users"></i> إضافة جماعية</h1>
+        <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+      </div>
+      <div style="background:#f8f9fa;border-radius:10px;padding:15px;margin:15px 0;border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-weight:600;">اختر الموظفين</span>
+          <button class="btn btn-primary btn-sm" onclick="toggleAll()">تحديد/إلغاء الكل</button>
+        </div>
+        <div id="empCheckList">
+          ${state.employees.map(e=>`
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;">
+              <input type="checkbox" id="chk_${e.id}" value="${e.id}" style="width:auto;">
+              <label for="chk_${e.id}" style="margin:0;font-weight:normal;cursor:pointer;">${e.name}</label>
+            </div>
+          `).join('')}
+        </div>
+        ${state.employees.length===0?'<div class="empty-state"><p>لا يوجد موظفين</p></div>':''}
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:15px;border:1px solid var(--border);">
+        <div class="section-title"><i class="fas fa-plus-circle"></i> بيانات اليوم</div>
+        <div class="row-2">
+          <div class="form-group"><label>التاريخ</label><input type="date" id="mDate" value="${today()}"></div>
+          <div class="form-group"><label>الموقع</label><input type="text" id="mSite" placeholder="اسم الموقع"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>الدخول (24 ساعة)</label><input type="time" id="mStart" value="08:00"></div>
+          <div class="form-group"><label>الخروج (24 ساعة)</label><input type="time" id="mEnd" value="16:00"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="mMorning" min="0" step="0.01" value="0"></div>
+          <div class="form-group"><label>مواصلات عودة</label><input type="number" id="mEvening" min="0" step="0.01" value="0"></div>
+        </div>
+        <div class="form-group"><label>البدل</label><input type="number" id="mAllowance" min="0" step="0.01" value="0"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary" onclick="addMultiDays('work')"><i class="fas fa-check"></i> عمل</button>
+          <button class="btn btn-success" onclick="addMultiDays('vacation')"><i class="fas fa-umbrella-beach"></i> إجازة</button>
+          <button class="btn btn-danger" onclick="addMultiDays('unpaid')"><i class="fas fa-calendar-times"></i> غياب</button>
+        </div>
+      </div>
+      <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
+    </div>`;
+}
+
+function toggleAll(){
+  const cbs=document.querySelectorAll('#empCheckList input[type="checkbox"]');
+  const all=Array.from(cbs).every(c=>c.checked);
+  cbs.forEach(c=>c.checked=!all);
+}
+
+async function addMultiDays(type){
+  if(!AUTH.guard()) return;
+  const ids=Array.from(document.querySelectorAll('#empCheckList input:checked')).map(c=>c.value);
+  if(ids.length===0){showToast('اختر موظفين على الأقل','error');return}
+  const date=document.getElementById('mDate').value;
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const data={
+    date,
+    sitename:document.getElementById('mSite').value.trim(),
+    starttime:document.getElementById('mStart').value,
+    endtime:document.getElementById('mEnd').value,
+    morningtransport:parseFloat(document.getElementById('mMorning').value)||0,
+    eveningtransport:parseFloat(document.getElementById('mEvening').value)||0,
+    allowance:parseFloat(document.getElementById('mAllowance').value)||0,
+    type
+  };
+  if(type==='work'&&(!data.starttime||!data.endtime)){showToast('أدخل وقت الدخول والخروج','error');return}
+  showLoading(true,`جاري الإضافة لـ ${ids.length} موظف...`);
+  let ok=0;
+  for(const id of ids){
+    try{
+      await DB.create('work_records',{...data,employee_id:id});
+      await updateArchive(id,date.substring(0,7));
+      ok++;
+    }catch(e){}
+  }
+  showLoading(false);
+  showToast(`تم الإضافة لـ ${ok} من ${ids.length}`,`${ok===ids.length?'success':'warning'}`);
+  goBack();
+}
+
+/* =============================================
+   14) صفحة العهدة (مطوّرة: فصل تام بين الإيداع والصرف)
+   ============================================= */
+async function loadCashPage(){
+  const app=document.getElementById('app');
+  showLoading(true,'جاري التحميل...');
+  await Promise.all([loadCash(),loadEmployees()]);
+  showLoading(false);
+  const isAdmin=AUTH.isAdmin();
+  
+  let totalDeposit=0,totalWithdraw=0;
+  const deposits=[],withdraws=[];
+  state.cash.forEach(c=>{
+    const amt=parseFloat(c.amount)||0;
+    if(c.type==='deposit'){totalDeposit+=amt;deposits.push(c)}
+    else{totalWithdraw+=amt;withdraws.push(c)}
+  });
+  const balance=totalDeposit-totalWithdraw;
+  
+  app.innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-wallet"></i> العهدة</h1>
+        <div style="display:flex;gap:8px;">
+          <span style="font-size:.8rem;color:#888;background:#f0f2f5;padding:4px 10px;border-radius:12px;">${isAdmin?'👑 مدير':'👀 مشاهد'}</span>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+      </div>
+      
+      <!-- ملخص -->
+      <div class="cash-summary" style="margin-top:15px;">
+        <div class="cash-stat"><div class="lbl"><i class="fas fa-arrow-down" style="color:var(--success)"></i> إجمالي الإيداعات</div><div class="val positive">${fmt(totalDeposit)}</div></div>
+        <div class="cash-stat"><div class="lbl"><i class="fas fa-arrow-up" style="color:var(--danger)"></i> إجمالي المصروفات</div><div class="val negative">${fmt(totalWithdraw)}</div></div>
+        <div class="cash-stat"><div class="lbl"><i class="fas fa-wallet"></i> الرصيد</div><div class="val ${balance<0?'negative':'primary'}">${fmt(balance)}</div></div>
+        <div class="cash-stat"><div class="lbl"><i class="fas fa-receipt"></i> معاملات</div><div class="val warning">${state.cash.length}</div></div>
+      </div>
+      
+      ${isAdmin?`
+      <!-- نموذج الإضافة -->
+      <div class="cash-form-inner">
+        <div class="section-title"><i class="fas fa-plus-circle"></i> إضافة معاملة</div>
+        <div class="row-3">
+          <div class="form-group"><label>النوع</label><select id="cType"><option value="deposit">إيداع (+)</option><option value="withdraw">صرف (-)</option></select></div>
+          <div class="form-group"><label>المبلغ *</label><input type="number" id="cAmount" min="0.01" step="0.01" placeholder="0.00"></div>
+          <div class="form-group"><label>التاريخ</label><input type="date" id="cDate" value="${today()}"></div>
+        </div>
+        <div class="row-3">
+          <div class="form-group"><label>التصنيف</label><select id="cCategory">
+            <option value="general">عام</option><option value="salary">رواتب</option><option value="transport">مواصلات</option>
+            <option value="supplies">مستلزمات</option><option value="maintenance">صيانة</option><option value="other">أخرى</option>
+          </select></div>
+          <div class="form-group"><label>الموظف (اختياري)</label><select id="cEmployee">
+            <option value="">— بدون —</option>${state.employees.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}
+          </select></div>
+          <div class="form-group"><label>طريقة الدفع</label><select id="cPayment">
+            <option value="cash">نقدي</option><option value="bank">بنكي</option><option value="wallet">محفظة</option>
+          </select></div>
+        </div>
+        <div class="form-group"><label>البيان *</label><input type="text" id="cReason" placeholder="سبب الإيداع أو الصرف"></div>
+        <button class="btn btn-primary btn-block" onclick="addCash()"><i class="fas fa-save"></i> حفظ</button>
+      </div>
+      `:''}
+      
+      <!-- عمودان: إيداعات | مصروفات -->
+      <div class="cash-two-col">
+        <div class="cash-panel deposits">
+          <h3><span><i class="fas fa-arrow-down"></i> الإيداعات</span><span class="total">${fmt(totalDeposit)} ج.م</span></h3>
+          <div class="cash-list">
+            ${deposits.length===0?'<div class="no-data">لا توجد إيداعات</div>':
+              deposits.map(c=>renderCashItem(c,'in',isAdmin)).join('')}
+          </div>
+        </div>
+        <div class="cash-panel withdrawals">
+          <h3><span><i class="fas fa-arrow-up"></i> المصروفات</span><span class="total">${fmt(totalWithdraw)} ج.م</span></h3>
+          <div class="cash-list">
+            ${withdraws.length===0?'<div class="no-data">لا توجد مصروفات</div>':
+              withdraws.map(c=>renderCashItem(c,'out',isAdmin)).join('')}
+          </div>
+        </div>
+      </div>
+      
+      <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
+    </div>`;
+}
+
+function renderCashItem(c,direction,isAdmin){
+  const emp=state.employees.find(e=>e.id===c.employee_id);
+  const catLabels={general:'عام',salary:'رواتب',transport:'مواصلات',supplies:'مستلزمات',maintenance:'صيانة',other:'أخرى'};
+  const delBtn=isAdmin?`<i class="fas fa-trash del" onclick="deleteCash('${c.id}')"></i>`:'';
+  return `
+    <div class="cash-item">
+      <div class="info">
+        <div class="main">${c.reason||'بدون بيان'}</div>
+        <div class="sub">${c.date} • ${catLabels[c.category]||'عام'}${emp?' • '+emp.name:''}</div>
+      </div>
+      <div class="amount ${direction}">${direction==='in'?'+':'-'} ${fmt(c.amount)}</div>
+      ${delBtn}
+    </div>`;
+}
+
+async function addCash(){
+  if(!AUTH.guard()) return;
+  const type=document.getElementById('cType').value;
+  const amount=parseFloat(document.getElementById('cAmount').value);
+  const reason=document.getElementById('cReason').value.trim();
+  const date=document.getElementById('cDate').value;
+  const category=document.getElementById('cCategory').value;
+  const empId=document.getElementById('cEmployee').value||null;
+  const pay=document.getElementById('cPayment').value;
+  if(!amount||amount<=0){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(!reason){showToast('أدخل البيان','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  try{
+    showLoading(true,'جاري الحفظ...');
+    await DB.create('cash_accounts',{date,type,amount,reason,category,employee_id:empId,payment_method:pay});
+    showLoading(false);
+    showToast(type==='deposit'?'✅ تم تسجيل الإيداع':'✅ تم تسجيل الصرف','success');
+    loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+async function deleteCash(id){
+  if(!AUTH.guard()) return;
+  if(!confirm('حذف هذه المعاملة؟')) return;
+  try{
+    showLoading(true,'جاري الحذف...');
+    await DB.remove('cash_accounts',id);
+    showLoading(false);
+    showToast('تم الحذف','success');
+    loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+/* =============================================
+   15) صفحة الموظف
+   ============================================= */
+async function loadEmployeePage(id){
+  const emp=state.employees.find(e=>e.id===id);
+  if(!emp){loadPage('home');return}
+  await loadEmployeeData(id);
+  const s=state.stats||{};
+  const isAdmin=AUTH.isAdmin();
+  const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px;">
+        <h1 style="margin:0;border:none;padding:0;font-size:1.2rem;"><i class="fas fa-user"></i> ${emp.name}</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:.8rem;color:#888;background:#f0f2f5;padding:4px 10px;border-radius:12px;">${isAdmin?'👑 مدير':'👀 مشاهد'}</span>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+          <button class="btn btn-danger btn-sm" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+        </div>
+      </div>
+      
+      <div style="background:linear-gradient(135deg,#f8f9fa,#e9ecef);border-radius:10px;padding:12px 18px;margin-bottom:15px;border:1px solid var(--border);">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem;color:#666;">
+          <span><i class="fas fa-briefcase" style="color:var(--primary)"></i> ${emp.position||'—'}</span>
+          <span><i class="fas fa-money-bill-wave" style="color:var(--primary)"></i> ${fmt(emp.salary)} ج.م</span>
+          <span><i class="fas fa-clock" style="color:var(--primary)"></i> ${emp.dailyhours||8} س/يوم</span>
+          <span><i class="fas fa-hourglass-half" style="color:var(--primary)"></i> سعر إضافي: ${fmt(emp.overtime_rate)} ج.م/س</span>
+        </div>
+      </div>
+      
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:15px;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:.65rem;color:#999;">إجمالي الأيام</div><div style="font-size:1.1rem;font-weight:bold;color:var(--primary)">${(s.workDays||0).toFixed(2)}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;border-color:var(--warning)"><div style="font-size:.65rem;color:#999;">أيام إضافية</div><div style="font-size:1.1rem;font-weight:bold;color:var(--warning)">${(s.extraDays||0).toFixed(2)}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:.65rem;color:#999;">الإجازات</div><div style="font-size:1.1rem;font-weight:bold;color:var(--success)">${s.vacationDays||0}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:.65rem;color:#999;">الغياب</div><div style="font-size:1.1rem;font-weight:bold;color:var(--danger)">${s.unpaidDays||0}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:.65rem;color:#999;">الرصيد</div><div style="font-size:1.1rem;font-weight:bold;color:${(s.balance||0)<0?'var(--danger)':'var(--primary)'}">${(s.balance||0).toFixed(0)}</div></div>
+      </div>
+      
+      <div style="background:#f8f9fa;border-radius:8px;padding:12px 15px;margin-bottom:15px;border:1px solid var(--border);font-size:.85rem;">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">أيام العمل الفعلية</span><span style="color:var(--primary)">${(s.normalWorkDays||0).toFixed(1)} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);background:#fff3cd;"><span style="color:#856404;font-weight:bold;">+ الأيام الإضافية (${(s.overtimeHours||0).toFixed(1)} ساعة × ${fmt(emp.overtime_rate)} ج.م)</span><span style="color:#856404;font-weight:bold;">+ ${fmt(s.overtimePay)} ج.م</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">أيام الإجازة</span><span style="color:var(--success)">${s.vacationDays||0} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);font-weight:bold;border-bottom-width:2px;"><span style="color:#666;">إجمالي الأيام المدفوعة</span><span style="color:var(--primary)">${(s.workDays||0).toFixed(2)} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">أيام الغياب (غير مدفوعة)</span><span style="color:var(--danger)">${s.unpaidDays||0} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">المستحقات الأساسية</span><span style="color:var(--success)">${fmt(s.baseEarnings)} ج.م</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">أجر الساعات الإضافية</span><span style="color:var(--warning)">+${fmt(s.overtimePay)} ج.م</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">البدلات + المواصلات</span><span style="color:var(--info)">+${fmt((s.totalAllowance||0)+(s.totalTransport||0))} ج.م</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);font-weight:bold;"><span style="color:#666;">إجمالي المستحقات</span><span style="color:var(--success)">${fmt(s.totalEarnings)} ج.م</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">المسحوبات</span><span style="color:var(--danger)">-${fmt(s.totalWithdrawals)} ج.م</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);"><span style="color:#666;">الجزاءات</span><span style="color:var(--danger)">-${fmt(s.totalPenalties)} ج.م</span></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:bold;font-size:.95rem;"><span>الرصيد النهائي</span><span style="color:${(s.balance||0)<0?'var(--danger)':'var(--success)'}">${fmt(s.balance)} ج.م</span></div>
+      </div>
+      
+      ${isAdmin?`
+      <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:15px;border:1px solid var(--border);">
+        <div class="section-title"><i class="fas fa-plus-circle"></i> إضافة يوم</div>
+        <div class="row-2">
+          <div class="form-group"><label>التاريخ</label><input type="date" id="dDate" value="${today()}"></div>
+          <div class="form-group"><label>الموقع</label><input type="text" id="dSite" placeholder="اسم الموقع"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>الدخول (24 ساعة)</label><input type="time" id="dStart" value="08:00"></div>
+          <div class="form-group"><label>الخروج (24 ساعة)</label><input type="time" id="dEnd" value="16:00"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="dMorning" min="0" step="0.01" value="0"></div>
+          <div class="form-group"><label>مواصلات عودة</label><input type="number" id="dEvening" min="0" step="0.01" value="0"></div>
+        </div>
+        <div class="form-group"><label>البدل</label><input type="number" id="dAllowance" min="0" step="0.01" value="0"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary" onclick="addDay('${id}','work')"><i class="fas fa-check"></i> عمل</button>
+          <button class="btn btn-success" onclick="addDay('${id}','vacation')"><i class="fas fa-umbrella-beach"></i> إجازة</button>
+          <button class="btn btn-danger" onclick="addDay('${id}','unpaid')"><i class="fas fa-calendar-times"></i> غياب</button>
+        </div>
+      </div>
+      
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px;">
+        <div style="background:#f8f9fa;border-radius:10px;padding:12px;border:1px solid var(--border);">
+          <h4 style="font-size:.85rem;margin-bottom:6px;"><i class="fas fa-hand-holding-usd"></i> سحب</h4>
+          <input type="number" id="wAmount" min="0" step="0.01" placeholder="المبلغ">
+          <button class="btn btn-danger btn-block" onclick="addWithdrawal('${id}')" style="margin-top:6px;"><i class="fas fa-minus"></i> سحب</button>
+          <div style="max-height:80px;overflow-y:auto;margin-top:6px;background:#fff;border-radius:6px;border:1px solid var(--border);padding:4px;font-size:.8rem;">
+            ${state.withdrawals.length>0?state.withdrawals.map(w=>`<div style="display:flex;justify-content:space-between;padding:3px 5px;border-bottom:1px solid #f0f0f0;"><span>${w.date} - ${fmt(w.amount)}</span><span style="color:var(--danger);cursor:pointer" onclick="deleteWithdrawal('${id}','${w.id}')"><i class="fas fa-trash"></i></span></div>`).join(''):'<div style="padding:5px;color:#999;text-align:center;">لا توجد</div>'}
+          </div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:10px;padding:12px;border:1px solid var(--border);">
+          <h4 style="font-size:.85rem;margin-bottom:6px;"><i class="fas fa-gavel"></i> جزاء</h4>
+          <input type="number" id="pAmount" min="0" step="0.01" placeholder="القيمة">
+          <input type="text" id="pReason" placeholder="السبب" style="margin-top:4px;">
+          <button class="btn btn-warning btn-block" onclick="addPenalty('${id}')" style="margin-top:4px;"><i class="fas fa-plus"></i> إضافة</button>
+          <div style="max-height:80px;overflow-y:auto;margin-top:6px;background:#fff;border-radius:6px;border:1px solid var(--border);padding:4px;font-size:.8rem;">
+            ${state.penalties.length>0?state.penalties.map(p=>`<div style="display:flex;justify-content:space-between;padding:3px 5px;border-bottom:1px solid #f0f0f0;"><span>${p.date} - ${fmt(p.amount)} (${p.reason||'—'})</span><span style="color:var(--danger);cursor:pointer" onclick="deletePenalty('${id}','${p.id}')"><i class="fas fa-trash"></i></span></div>`).join(''):'<div style="padding:5px;color:#999;text-align:center;">لا توجد</div>'}
+          </div>
+        </div>
+      </div>
+      `:''}
+      
+      <div style="margin-top:10px;overflow-x:auto;">
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="tryAction('archive','${id}')"><i class="fas fa-archive"></i> الأرشيف</button>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+          <button class="btn btn-info btn-sm" onclick="exportTable('${id}')"><i class="fas fa-file-export"></i> تصدير</button>
+        </div>
+        <table>
+          <thead><tr><th>التاريخ</th><th>اليوم</th><th>الموقع</th><th>الدخول</th><th>الخروج</th><th>مواصلات</th><th>البدل</th><th>النوع</th>${isAdmin?'<th></th>':''}</tr></thead>
+          <tbody>
+            ${state.workRecords.length>0?state.workRecords.map(r=>{
+              const d=new Date(r.date);
+              let type='عمل',badge='badge-work',cls='';
+              if(r.type==='vacation'){type='إجازة';badge='badge-vacation';cls='style="background:rgba(40,167,69,.06)"'}
+              if(r.type==='unpaid'){type='غياب';badge='badge-unpaid';cls='style="background:rgba(220,53,69,.06)"'}
+              return `<tr ${cls}>
+                <td>${r.date}</td><td>${days[d.getDay()]}</td>
+                <td>${r.sitename||'—'}</td>
+                <td>${r.starttime?to12(r.starttime):'—'}</td>
+                <td>${r.endtime?to12(r.endtime):'—'}</td>
+                <td>${(parseFloat(r.morningtransport)||0)+(parseFloat(r.eveningtransport)||0)||'—'}</td>
+                <td>${r.allowance||'—'}</td>
+                <td><span class="badge ${badge}">${type}</span></td>
+                ${isAdmin?`<td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${id}','${r.id}')"><i class="fas fa-trash"></i></button></td>`:''}
+              </tr>`;
+            }).join(''):`<tr><td colspan="${isAdmin?9:8}" class="no-data">لا توجد سجلات</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
+    </div>`;
+}
+
+/* =============================================
+   16) عمليات الموظف
+   ============================================= */
+async function addDay(id,type){
+  if(!AUTH.guard()) return;
+  const date=document.getElementById('dDate').value;
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const data={
+    employee_id:id,date,type,
+    sitename:document.getElementById('dSite').value.trim(),
+    starttime:type==='work'?document.getElementById('dStart').value:'',
+    endtime:type==='work'?document.getElementById('dEnd').value:'',
+    morningtransport:parseFloat(document.getElementById('dMorning').value)||0,
+    eveningtransport:parseFloat(document.getElementById('dEvening').value)||0,
+    allowance:parseFloat(document.getElementById('dAllowance').value)||0
+  };
+  if(type==='work'&&(!data.starttime||!data.endtime)){showToast('أدخل وقت الدخول والخروج','error');return}
+  try{
+    showLoading(true,'جاري الإضافة...');
+    const existing=state.workRecords.find(r=>r.date===date);
+    if(existing){
+      if(!confirm('هذا التاريخ مسجل، هل تريد التحديث؟')){showLoading(false);return}
+      await DB.update('work_records',existing.id,data);
+    }else await DB.create('work_records',data);
+    await updateArchive(id,date.substring(0,7));
+    await loadEmployeeData(id);
+    showLoading(false);
+    loadPage('employee',id);
+    showToast(type==='work'?'تم إضافة يوم العمل':type==='vacation'?'تم إضافة الإجازة':'تم إضافة الغياب','success');
+  }catch(e){showLoading(false)}
+}
+
+async function deleteRecord(empId,recId){
+  if(!AUTH.guard()) return;
+  if(!confirm('حذف هذا اليوم؟')) return;
+  try{
+    showLoading(true,'جاري الحذف...');
+    const rec=state.workRecords.find(r=>r.id===recId);
+    await DB.remove('work_records',recId);
+    if(rec) await updateArchive(empId,rec.date.substring(0,7));
+    await loadEmployeeData(empId);
+    showLoading(false);
+    loadPage('employee',empId);
+    showToast('تم الحذف','success');
+  }catch(e){showLoading(false)}
+}
+
+async function addWithdrawal(id){
+  if(!AUTH.guard()) return;
+  const amount=parseFloat(document.getElementById('wAmount').value);
+  if(!amount||amount<=0){showToast('أدخل مبلغاً صحيحاً','error');return}
+  try{
+    showLoading(true,'جاري السحب...');
+    await DB.create('withdrawals',{employee_id:id,date:today(),amount});
+    await updateArchive(id,new Date().toISOString().substring(0,7));
+    await loadEmployeeData(id);
+    showLoading(false);
+    loadPage('employee',id);
+    showToast('تم السحب','success');
+  }catch(e){showLoading(false)}
+}
+
+async function deleteWithdrawal(empId,wId){
+  if(!AUTH.guard()) return;
+  if(!confirm('حذف هذا السحب؟')) return;
+  try{
+    showLoading(true,'جاري الحذف...');
+    await DB.remove('withdrawals',wId);
+    await loadEmployeeData(empId);
+    showLoading(false);
+    loadPage('employee',empId);
+    showToast('تم الحذف','success');
+  }catch(e){showLoading(false)}
+}
+
+async function addPenalty(id){
+  if(!AUTH.guard()) return;
+  const amount=parseFloat(document.getElementById('pAmount').value);
+  const reason=document.getElementById('pReason').value.trim();
+  if(!amount||amount<=0){showToast('أدخل قيمة صحيحة','error');return}
+  if(!reason){showToast('أدخل سبب الجزاء','error');return}
+  try{
+    showLoading(true,'جاري الإضافة...');
+    await DB.create('penalties',{employee_id:id,date:today(),amount,reason});
+    await loadEmployeeData(id);
+    showLoading(false);
+    loadPage('employee',id);
+    showToast('تم إضافة الجزاء','success');
+  }catch(e){showLoading(false)}
+}
+
+async function deletePenalty(empId,pId){
+  if(!AUTH.guard()) return;
+  if(!confirm('حذف هذا الجزاء؟')) return;
+  try{
+    showLoading(true,'جاري الحذف...');
+    await DB.remove('penalties',pId);
+    await loadEmployeeData(empId);
+    showLoading(false);
+    loadPage('employee',empId);
+    showToast('تم الحذف','success');
+  }catch(e){showLoading(false)}
+}
+
+/* =============================================
+   17) الأرشيف
+   ============================================= */
+async function updateArchive(empId,month){
+  try{
+    const emp=state.employees.find(e=>e.id===empId);
+    if(!emp) return;
+    const [records,withdrawals,penalties]=await Promise.all([
+      DB.list('work_records',`employee_id=eq.${empId}`),
+      DB.list('withdrawals',`employee_id=eq.${empId}`),
+      DB.list('penalties',`employee_id=eq.${empId}`)
+    ]);
+    const mr=records.filter(r=>r.date&&r.date.startsWith(month));
+    const mw=withdrawals.filter(w=>w.date&&w.date.startsWith(month));
+    const mp=penalties.filter(p=>p.date&&p.date.startsWith(month));
+    const s=calcStats(mr,mw,mp,emp);
+    await DB.upsert('monthly_archives',{
+      employee_id:empId,month,
+      workdays:s.workDays,normalWorkDays:s.normalWorkDays,extraDays:s.extraDays,
+      overtimehours:s.overtimeHours,overtimepay:s.overtimePay,
+      vacationdays:s.vacationDays,unpaiddays:s.unpaidDays,
+      totalallowance:s.totalAllowance,totaltransport:s.totalTransport,
+      totalearnings:s.totalEarnings,totalwithdrawals:s.totalWithdrawals,
+      totalpenalties:s.totalPenalties,totaldeductions:s.totalDeductions,balance:s.balance
+    });
+  }catch(e){console.warn('Archive error:',e)}
+}
+
+async function loadArchivePage(id){
+  if(!AUTH.guard()) return;
+  const emp=state.employees.find(e=>e.id===id);
+  if(!emp){loadPage('home');return}
+  try{
+    showLoading(true,'جاري التحميل...');
+    const archives=await DB.list('monthly_archives',`employee_id=eq.${id}&order=month.desc`);
+    state.archives=archives;
+    showLoading(false);
+    const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    document.getElementById('app').innerHTML=`
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-archive"></i> الأرشيف - ${emp.name}</h1>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+        ${archives.length===0?'<div class="empty-state"><i class="far fa-folder-open"></i><p>لا توجد سجلات</p></div>':
+          archives.map(a=>{
+            const [y,m]=a.month.split('-');
+            const mn=monthNames[parseInt(m)-1];
+            return `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--border);">
+                <span style="font-weight:bold;color:var(--primary)">${mn} ${y}</span>
+                <span style="color:#888;font-size:.8rem;">${(a.workdays||0).toFixed(1)} يوم</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:5px;">
+                <div style="text-align:center;padding:4px;background:#f8f9fa;border-radius:4px;"><div style="font-size:.6rem;color:#999;">أيام عمل</div><div style="font-size:.9rem;font-weight:bold;color:var(--primary)">${(a.normalWorkDays||0).toFixed(1)}</div></div>
+                <div style="text-align:center;padding:4px;background:#fff3cd;border-radius:4px;"><div style="font-size:.6rem;color:#856404;">إضافي</div><div style="font-size:.9rem;font-weight:bold;color:#856404">${(a.extraDays||0).toFixed(2)}</div></div>
+                <div style="text-align:center;padding:4px;background:#f8f9fa;border-radius:4px;"><div style="font-size:.6rem;color:#999;">إجازة</div><div style="font-size:.9rem;font-weight:bold;color:var(--success)">${a.vacationdays||0}</div></div>
+                <div style="text-align:center;padding:4px;background:#f8f9fa;border-radius:4px;"><div style="font-size:.6rem;color:#999;">غياب</div><div style="font-size:.9rem;font-weight:bold;color:var(--danger)">${a.unpaiddays||0}</div></div>
+                <div style="text-align:center;padding:4px;background:#f8f9fa;border-radius:4px;"><div style="font-size:.6rem;color:#999;">الرصيد</div><div style="font-size:.9rem;font-weight:bold;color:${(a.balance||0)<0?'var(--danger)':'var(--primary)'}">${(a.balance||0).toFixed(0)}</div></div>
+              </div>
+            </div>`;
+          }).join('')}
+        <div class="footer"><i class="fas fa-code"></i> تم تطوير الموقع من قبل المبرمج عبد الله ندا</div>
+      </div>`;
+  }catch(e){showLoading(false)}
+}
+
+/* =============================================
+   18) تصدير
+   ============================================= */
+function exportTable(id){
+  const emp=state.employees.find(e=>e.id===id);
+  if(!emp) return;
+  const table=document.querySelector('table');
+  if(!table) return;
+  const s=state.stats||{};
+  const w=window.open('','_blank');
+  w.document.write(`
+    <html dir="rtl"><head><title>تقرير - ${emp.name}</title>
+    <style>body{font-family:'Tajawal',Arial,sans-serif;padding:20px;direction:rtl}
+    table{width:100%;border-collapse:collapse;margin-top:15px}
+    th,td{border:1px solid #ddd;padding:8px;text-align:center}
+    th{background:#2c3e50;color:#fff}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}
+    .stat{border:1px solid #ddd;border-radius:8px;padding:10px;text-align:center}
+    .stat .lbl{color:#888;font-size:.8rem}.stat .val{font-size:1.2rem;font-weight:bold}
+    .positive{color:#28a745}.negative{color:#dc3545}</style></head><body>
+    <h2>${emp.name} - ${emp.position||''}</h2>
+    <div class="stats">
+      <div class="stat"><div class="lbl">إجمالي الأيام</div><div class="val">${(s.workDays||0).toFixed(2)}</div></div>
+      <div class="stat"><div class="lbl">أجر إضافي</div><div class="val">${fmt(s.overtimePay)}</div></div>
+      <div class="stat"><div class="lbl">الإجازات</div><div class="val">${s.vacationDays||0}</div></div>
+      <div class="stat"><div class="lbl">الرصيد</div><div class="val ${(s.balance||0)<0?'negative':'positive'}">${fmt(s.balance)}</div></div>
+    </div>${table.outerHTML}</body></html>`);
+  w.document.close();
+  w.print();
+}
+
+/* =============================================
+   19) التهيئة
+   ============================================= */
+document.addEventListener('DOMContentLoaded',()=>{
+  Navigation.init();
+  if(AUTH.load()){
+    Navigation.replace('home');
+    loadHomePage();
+  } else loadLoginPage();
+});
+</script>
+</body>
+</html>
