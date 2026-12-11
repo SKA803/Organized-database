@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المخزن</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#4a6cf7; --primary-light:#eef2ff;
+  --success:#16a34a; --success-light:#f0fdf4;
+  --danger:#dc2626; --danger-light:#fef2f2;
+  --warning:#d97706; --warning-light:#fffbeb;
+  --info:#0891b2; --info-light:#ecfeff;
+  --purple:#7c3aed; --purple-light:#f3e8ff;
+  --dark:#1e293b; --gray:#64748b; --gray-light:#f1f5f9;
+  --border:#e2e8f0; --bg:#f8fafc;
+  --radius:10px; --trans:.2s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--dark);line-height:1.6;min-height:100vh}
+.container{max-width:1000px;margin:20px auto;background:#fff;padding:24px;border-radius:var(--radius);border:1px solid var(--border)}
+h1{color:var(--dark);font-size:1.3rem;font-weight:700;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h1 i{margin-left:8px;color:var(--primary)}
+.btn{padding:8px 16px;border-radius:8px;font-weight:500;font-size:.85rem;border:1px solid transparent;cursor:pointer;transition:var(--trans);display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:#3b5bdb}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover:not(:disabled){background:#15803d}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover:not(:disabled){background:#b91c1c}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-warning:hover:not(:disabled){background:#b45309}
+.btn-info{background:var(--info);color:#fff}
+.btn-info:hover:not(:disabled){background:#0e7490}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-purple:hover:not(:disabled){background:#6d28d9}
+.btn-secondary{background:#fff;color:var(--gray);border-color:var(--border)}
+.btn-secondary:hover:not(:disabled){background:var(--gray-light)}
+.btn-sm{padding:5px 10px;font-size:.75rem}
+.btn-xs{padding:3px 8px;font-size:.7rem}
+.btn-block{width:100%;justify-content:center;padding:11px}
+.form-group{margin-bottom:14px}
+label{display:block;font-weight:500;font-size:.82rem;color:var(--gray);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.9rem;transition:var(--trans);background:#fff;color:var(--dark)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+input[readonly]{background:var(--gray-light);cursor:not-allowed}
+textarea{resize:vertical;min-height:60px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.section-title{font-size:.95rem;font-weight:600;color:var(--dark);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.section-title i{margin-left:6px;color:var(--primary)}
+.employee-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;transition:var(--trans)}
+.employee-card:hover{border-color:var(--primary);background:var(--primary-light)}
+.employee-name{font-weight:600;font-size:.92rem}
+.employee-name i{margin-left:8px;color:var(--primary)}
+.employee-actions{display:flex;gap:6px}
+.employee-info{flex:1;min-width:0}
+.emp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.emp-stat{border-radius:8px;padding:6px 10px;font-size:.72rem;display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--border);flex-wrap:wrap}
+.emp-stat span{color:var(--gray)}
+.emp-stat b{font-weight:700;font-size:.82rem;white-space:nowrap}
+.emp-stat small{font-size:.65rem;font-weight:500}
+.emp-stat.adv{background:var(--warning-light);border-color:#fed7aa}
+.emp-stat.adv b{color:#9a3412}
+.emp-stat.rem{background:var(--success-light);border-color:#bbf7d0}
+.emp-stat.rem b{color:var(--success)}
+.emp-stat.rem.neg{background:var(--danger-light);border-color:#fecaca}
+.emp-stat.rem.neg b{color:var(--danger)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--gray)}
+.empty-state i{font-size:2rem;color:#cbd5e1;margin-bottom:10px;display:block}
+.footer{text-align:center;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);color:var(--gray);font-size:.78rem}
+.footer i{color:var(--primary)}
+.loading{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9999;justify-content:center;align-items:center;flex-direction:column;color:#fff}
+.loading.active{display:flex}
+.spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:8px;z-index:10000;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,.12);animation:slideDown .25s;max-width:90%;font-size:.85rem}
+.toast.success{background:var(--success);color:#fff}
+.toast.error{background:var(--danger);color:#fff}
+.toast.info{background:var(--info);color:#fff}
+.toast.warning{background:var(--warning);color:#fff}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9998;display:none;justify-content:center;align-items:center;padding:20px;overflow-y:auto}
+.modal-overlay.active{display:flex}
+.modal-box{background:#fff;border-radius:var(--radius);padding:28px;max-width:400px;width:100%;text-align:center;animation:slideUp .25s}
+.modal-box .emoji{font-size:3rem;margin-bottom:10px}
+.modal-box h3{margin-bottom:10px;color:var(--dark)}
+.modal-box p{color:var(--gray);margin-bottom:16px;line-height:1.7;font-size:.88rem}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.edit-modal-box{background:#fff;border-radius:var(--radius);padding:24px;max-width:520px;width:100%;animation:slideUp .25s;max-height:90vh;overflow-y:auto}
+.edit-modal-box h3{margin-bottom:16px;font-size:1rem;color:var(--dark);padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.edit-modal-box h3 .close-x{cursor:pointer;color:var(--gray);font-size:1.1rem;transition:var(--trans)}
+.edit-modal-box h3 .close-x:hover{color:var(--danger)}
+.edit-modal-actions{display:flex;gap:8px;margin-top:16px}
+.edit-modal-actions .btn{flex:1;justify-content:center}
+.login-box{max-width:380px;margin:60px auto;background:#fff;padding:32px 28px;border-radius:var(--radius);border:1px solid var(--border);text-align:center}
+.login-box .logo{font-size:2.5rem;color:var(--primary);margin-bottom:14px}
+.login-box h2{margin-bottom:20px;font-weight:600;color:var(--dark)}
+.login-box .form-group{text-align:right}
+.login-box .footer-text{margin-top:20px;font-size:.8rem;color:var(--gray);border-top:1px solid var(--border);padding-top:14px}
+.login-box .footer-text i{color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:.82rem;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:center}
+th{background:var(--gray-light);color:var(--dark);font-weight:600;font-size:.78rem}
+tr:hover{background:var(--gray-light)}
+.no-data{text-align:center;padding:20px;color:var(--gray);font-size:.85rem}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:500}
+.badge-work{background:var(--primary-light);color:var(--primary)}
+.badge-vacation{background:var(--success-light);color:var(--success)}
+.badge-unpaid{background:var(--danger-light);color:var(--danger)}
+.badge-open{background:var(--warning-light);color:var(--warning)}
+.badge-partial{background:var(--info-light);color:var(--info)}
+.badge-closed{background:var(--success-light);color:var(--success)}
+.badge-refundable{background:var(--purple-light);color:var(--purple)}
+.badge-contribution{background:var(--success-light);color:var(--success)}
+.badge-expense{background:var(--danger-light);color:var(--danger)}
+
+/* Payer boxes */
+.payers-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.payer-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 12px;transition:var(--trans);cursor:pointer}
+.payer-box:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.06);border-color:var(--primary)}
+.payer-box .payer-name{font-size:.8rem;font-weight:600;color:var(--dark);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.payer-box .payer-name i{color:var(--primary);font-size:.85rem}
+.payer-box .payer-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.72rem;color:var(--gray)}
+.payer-box .payer-row b{font-weight:600;color:var(--dark);font-size:.75rem}
+.payer-box .payer-row.owed b{color:var(--purple)}
+.payer-box .payer-row.debt b{color:var(--danger)}
+.payer-box .payer-row.contribution b{color:var(--success)}
+.payer-box .payer-row.total{border-top:1px solid var(--border);margin-top:4px;padding-top:6px;font-weight:600}
+.payer-box .payer-row.total b{color:var(--primary);font-size:.85rem}
+
+.top-boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.top-box{border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;background:#fff}
+.top-box .lbl{font-size:.72rem;color:var(--gray);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:5px}
+.top-box .lbl i{font-size:.85rem}
+.top-box .val{font-size:1.35rem;font-weight:700;letter-spacing:-.5px}
+.top-box .sub{font-size:.65rem;color:var(--gray);margin-top:4px;opacity:.8}
+.top-box.balance{border-color:#c7d2fe;background:#f5f7ff}
+.top-box.balance .lbl{color:var(--primary)}.top-box.balance .lbl i{color:var(--primary)}
+.top-box.balance .val{color:var(--primary)}
+.top-box.balance .val.negative{color:var(--danger)}
+.top-box.deposits{border-color:#bfdbfe;background:#eff6ff}
+.top-box.deposits .lbl{color:#1e40af}.top-box.deposits .lbl i{color:#3b82f6}
+.top-box.deposits .val{color:#1e40af}
+.top-box.advances{border-color:#fed7aa;background:#fff7ed}
+.top-box.advances .lbl{color:#9a3412}.top-box.advances .lbl i{color:#ea580c}
+.top-box.advances .val{color:#9a3412}
+.top-box.expenses{border-color:#fecaca;background:#fff7f7}
+.top-box.expenses .lbl{color:var(--danger)}.top-box.expenses .lbl i{color:var(--danger)}
+.top-box.expenses .val{color:var(--danger)}
+
+.entry-area{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:20px}
+.entry-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.entry-tab{padding:12px 8px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:500;color:var(--gray);transition:var(--trans);display:flex;flex-direction:column;align-items:center;gap:5px}
+.entry-tab i{font-size:1.1rem}
+.entry-tab:hover{background:var(--gray-light)}
+.entry-tab.active{font-weight:600}
+.entry-tab[data-tab="deposit"].active{background:var(--purple-light);border-color:var(--purple);color:var(--purple)}
+.entry-tab[data-tab="advance"].active{background:var(--warning-light);border-color:var(--warning);color:var(--warning)}
+.entry-tab[data-tab="expense"].active{background:var(--danger-light);border-color:var(--danger);color:var(--danger)}
+.entry-form{display:none}.entry-form.active{display:block;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.type-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.type-option{padding:12px;border:2px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;transition:var(--trans);background:#fff}
+.type-option:hover{border-color:var(--primary)}
+.type-option.selected{border-color:var(--primary);background:var(--primary-light)}
+.type-option.selected.refundable{border-color:var(--purple);background:var(--purple-light)}
+.type-option.selected.contribution{border-color:var(--success);background:var(--success-light)}
+.type-option i{font-size:1.3rem;margin-bottom:4px;display:block}
+.type-option .name{font-weight:600;font-size:.82rem}
+.type-option .desc{font-size:.68rem;color:var(--gray);margin-top:2px}
+.type-option.refundable i{color:var(--purple)}
+.type-option.contribution i{color:var(--success)}
+
+.cash-panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;display:flex;flex-direction:column}
+.cash-panel .panel-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.cash-panel .panel-head h3{font-size:.88rem;font-weight:600;display:flex;align-items:center;gap:6px;color:var(--dark)}
+.cash-panel .panel-head h3 i{font-size:.95rem}
+.cash-panel .panel-head .total{font-size:.85rem;font-weight:600}
+.cash-panel.advances-panel .panel-head h3 i{color:var(--warning)}
+.cash-panel.advances-panel .panel-head .total{color:var(--warning)}
+.cash-panel.expenses-panel .panel-head h3 i{color:var(--danger)}
+.cash-panel.expenses-panel .panel-head .total{color:var(--danger)}
+.cash-panel.refundable-panel .panel-head h3 i{color:var(--purple)}
+.cash-panel.refundable-panel .panel-head .total{color:var(--purple)}
+.cash-panel.contrib-panel .panel-head h3 i{color:var(--success)}
+.cash-panel.contrib-panel .panel-head .total{color:var(--success)}
+.cash-panel.refunds-panel .panel-head h3 i{color:var(--info)}
+.cash-panel.refunds-panel .panel-head .total{color:var(--info)}
+
+.cash-list{overflow-y:auto;max-height:400px;padding:2px}
+.cash-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:.82rem;gap:6px;transition:var(--trans);flex-wrap:wrap}
+.cash-item:hover{background:var(--gray-light)}
+.cash-item:last-child{margin-bottom:0}
+.cash-item.closed-item{opacity:.65}
+.cash-item .info{flex:1;min-width:0}
+.cash-item .info .main{font-weight:600;color:var(--dark);word-break:break-word;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cash-item .info .sub{font-size:.72rem;color:var(--gray);margin-top:3px}
+.cash-item .info .sub b{color:var(--dark);font-weight:500}
+.cash-item .info .status-line{margin-top:4px;font-size:.7rem;display:flex;gap:8px;flex-wrap:wrap}
+.cash-item .info .status-line span{background:var(--gray-light);padding:2px 6px;border-radius:4px}
+.cash-item .amount{font-weight:600;font-size:.85rem;white-space:nowrap;padding:3px 8px;border-radius:6px}
+.cash-item .amount.advance{background:var(--warning-light);color:var(--warning)}
+.cash-item .amount.expense{background:var(--danger-light);color:var(--danger)}
+.cash-item .amount.refundable{background:var(--purple-light);color:var(--purple)}
+.cash-item .amount.contribution{background:var(--success-light);color:var(--success)}
+.cash-item .amount.refund{background:var(--info-light);color:var(--info)}
+.cash-item .amount.repayment{background:var(--success-light);color:var(--success)}
+.cash-item .actions{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap}
+.cash-item .act-btn{color:var(--gray);cursor:pointer;padding:4px 7px;opacity:.7;transition:var(--trans);font-size:.75rem;border:none;background:transparent;border-radius:5px;display:inline-flex;align-items:center;gap:4px}
+.cash-item .act-btn:hover{opacity:1;background:var(--gray-light)}
+.cash-item .act-btn.settle{color:var(--success)}.cash-item .act-btn.settle:hover{background:var(--success-light)}
+.cash-item .act-btn.refund{color:var(--info)}.cash-item .act-btn.refund:hover{background:var(--info-light)}
+.cash-item .act-btn.edit{color:var(--primary)}.cash-item .act-btn.edit:hover{background:var(--primary-light)}
+.cash-item .act-btn.del{color:var(--danger)}.cash-item .act-btn.del:hover{background:var(--danger-light)}
+.cash-empty{text-align:center;padding:30px 10px;color:#cbd5e1;font-size:.82rem}
+.cash-empty i{display:block;font-size:1.5rem;margin-bottom:6px}
+
+.statement-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.stmt-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stmt-box h4{font-size:.85rem;margin-bottom:10px;color:var(--dark);display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.stmt-box h4 i{color:var(--primary)}
+.stmt-line{display:flex;justify-content:space-between;padding:5px 0;font-size:.82rem}
+.stmt-line .lbl{color:var(--gray)}
+.stmt-line .val{font-weight:600;color:var(--dark)}
+.stmt-line.positive .val{color:var(--success)}
+.stmt-line.negative .val{color:var(--danger)}
+.stmt-line.total{border-top:2px solid var(--border);margin-top:6px;padding-top:8px;font-size:.9rem}
+.stmt-line.total .lbl{font-weight:600;color:var(--dark)}
+.stmt-line.total .val{font-size:1rem}
+
+@media(max-width:768px){
+  .container{padding:16px;margin:10px}
+  .row-2,.row-3{grid-template-columns:1fr}
+  table{font-size:.75rem}
+  th,td{padding:6px}
+  .employee-card{flex-direction:column;align-items:flex-start;gap:8px}
+  .employee-actions{align-self:flex-end}
+  .top-boxes{grid-template-columns:1fr 1fr}
+  .payers-summary{grid-template-columns:1fr}
+  .entry-tabs{grid-template-columns:1fr}
+  .statement-grid{grid-template-columns:1fr}
+  .type-selector{grid-template-columns:1fr}
+}
+</style>
+<style>
+/* ===== صفحة المخزن ===== */
+.wh-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.wh-head h1{margin:0;border:none;padding:0;font-size:1.2rem}
+.wh-head h1 i{margin-left:8px;color:var(--primary)}
+.wh-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.role-badge{font-size:.75rem;color:var(--gray);background:var(--gray-light);padding:4px 10px;border-radius:20px}
+.wh-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.wh-box{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 16px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;text-decoration:none;color:var(--dark);text-align:center;transition:var(--trans);cursor:pointer}
+.wh-box:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.06);border-color:var(--primary)}
+.wh-box .wh-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--primary-light);color:var(--primary);font-size:1.4rem;margin-bottom:4px}
+.wh-box .wh-title{font-weight:700;font-size:1rem}
+.wh-box .wh-sub{font-size:.75rem;color:var(--gray)}
+.wh-box.danger .wh-icon{background:var(--danger-light);color:var(--danger)}
+.wh-box.danger:hover{border-color:var(--danger)}
+.wh-dropdown{background:var(--gray-light);border:1px solid var(--border);border-radius:8px;padding:14px;margin:12px 0;animation:fadeIn .2s}
+.wh-dropdown.inline{margin:0;background:#fff;text-align:right}
+.wh-dropdown .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.wh-dropdown .btn-row .btn{flex:1;justify-content:center}
+.wh-table-wrap{overflow-x:auto}
+.dmg-row td{background:#fff}
+@media(max-width:768px){.wh-boxes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="loading" id="loading"><div class="spinner"></div><span id="loadingText">جاري التحميل...</span></div>
+<script>
+'use strict';
+
+/* ===== الاتصال بنفس قاعدة بيانات نظام الموظفين ===== */
+const DB_CONFIG = {
+  url:'https://bhbcgmlygblmayxwelpw.supabase.co/rest/v1',
+  key:'sb_publishable_EaTCILAKXurGqvkdBTuhuA_52w3hZLa',
+  get headers(){return {'apikey':this.key,'Authorization':`Bearer ${this.key}`,'Content-Type':'application/json','Prefer':'return=representation'}}
+};
+
+/* ===== الجسر مع نظام الموظفين: نفس تسجيل الدخول ===== */
+const ROLE=(function(){
+  try{const r=localStorage.getItem('auth_role');return(r==='admin'||r==='viewer')?r:null}catch(e){return null}
+})();
+const IS_ADMIN=ROLE==='admin';
+
+const state={items:[],damaged:[],openRegister:false,openDamageId:null,busy:false};
+
+/* ===== أدوات مساعدة ===== */
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toInt(v){const n=parseInt(v,10);return Number.isFinite(n)?n:NaN}
+function showLoading(s,msg='جاري التحميل...'){const el=document.getElementById('loading');document.getElementById('loadingText').textContent=msg;el.classList.toggle('active',s)}
+function showToast(msg,type='success'){const el=document.createElement('div');el.className=`toast ${type}`;el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+
+async function api(path,opt={}){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+    const res=await fetch(`${DB_CONFIG.url}/${path}`,{...opt,headers:{...DB_CONFIG.headers,...(opt.headers||{})},signal:ctrl.signal});
+    const txt=await res.text();
+    if(!res.ok){
+      let msg=txt;
+      try{msg=JSON.parse(txt).message||txt}catch(e){}
+      throw new Error(msg||`خطأ ${res.status}`);
+    }
+    return txt?JSON.parse(txt):null;
+  }catch(err){
+    if(err.name==='AbortError') throw new Error('انتهت مهلة الاتصال، حاول مرة أخرى');
+    throw err;
+  }finally{clearTimeout(timer)}
+}
+
+/* ===== طبقة البيانات ===== */
+const Repo={
+  async loadAll(){
+    const[items,damaged]=await Promise.all([
+      api('warehouse_items?select=*&order=name.asc'),
+      api('warehouse_damaged?select=*&order=created_at.desc')
+    ]);
+    state.items=items||[];
+    state.damaged=damaged||[];
+  },
+  // تسجيل عدة (لو الاسم موجود يزود الكمية بدل التكرار)
+  register(name,qty){
+    return api('rpc/register_warehouse_item',{method:'POST',body:JSON.stringify({p_name:name,p_qty:qty})});
+  },
+  // تسجيل هالك: نقل + خصم من العدة في عملية واحدة داخل قاعدة البيانات
+  recordDamage(itemId,qty,reason){
+    return api('rpc/record_damage',{method:'POST',body:JSON.stringify({p_item_id:itemId,p_qty:qty,p_reason:reason})});
+  }
+};
+
+async function run(task,loadingMsg='جاري الحفظ...'){
+  state.busy=true;
+  showLoading(true,loadingMsg);
+  try{
+    await task();
+    await Repo.loadAll();
+  }catch(err){
+    showToast(err.message||'حدث خطأ','error');
+  }finally{
+    state.busy=false;
+    showLoading(false);
+    render();
+  }
+}
+
+/* ===== الواجهات ===== */
+function pageHead(title,icon,backAction){
+  return `<div class="wh-head">
+    <h1><i class="fas ${icon}"></i> ${title}</h1>
+    <div class="wh-head-actions">
+      <span class="role-badge">${IS_ADMIN?'👑 مدير':'👀 مشاهد'}</span>
+      <button class="btn btn-secondary btn-sm" data-action="${backAction}"><i class="fas fa-arrow-right"></i> رجوع</button>
+    </div>
+  </div>`;
+}
+const FOOTER='<div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>';
+
+function viewHome(){
+  const totalQty=state.items.reduce((s,i)=>s+(parseInt(i.quantity,10)||0),0);
+  return `<div class="container">
+    ${pageHead('المخزن','fa-warehouse','back-payroll')}
+    <div class="wh-boxes">
+      <a class="wh-box" href="#equipment">
+        <div class="wh-icon"><i class="fas fa-tools"></i></div>
+        <div class="wh-title">العدة</div>
+        <div class="wh-sub">${state.items.length} صنف · إجمالي الكمية ${totalQty}</div>
+      </a>
+      <a class="wh-box danger" href="#damaged">
+        <div class="wh-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="wh-title">الهالك</div>
+        <div class="wh-sub">${state.damaged.length} سجل إتلاف</div>
+      </a>
+    </div>
+    ${FOOTER}
+  </div>`;
+}
+
+function viewEquipment(){
+  const registerBox=IS_ADMIN?`
+    <button class="btn btn-success" data-action="toggle-register"><i class="fas fa-plus"></i> تسجيل العدة</button>
+    ${state.openRegister?`
+    <div class="wh-dropdown">
+      <div class="row-2">
+        <div class="form-group"><label>اسم العدة *</label><input type="text" id="regName" placeholder="مثال: مفتاح ربط"></div>
+        <div class="form-group"><label>الكمية *</label><input type="number" id="regQty" min="1" step="1" value="1"></div>
+      </div>
+      <button class="btn btn-primary btn-block" data-action="register"><i class="fas fa-save"></i> تسجيل</button>
+    </div>`:''}`:'';
+
+  const cols=IS_ADMIN?3:2;
+  const rows=state.items.length===0
+    ?`<tr><td colspan="${cols}" class="no-data">لا توجد عدة مسجلة</td></tr>`
+    :state.items.map(item=>{
+      const qty=parseInt(item.quantity,10)||0;
+      const main=`<tr>
+        <td>${esc(item.name)}</td>
+        <td><b>${qty}</b></td>
+        ${IS_ADMIN?`<td><button class="btn btn-danger btn-xs" data-action="open-damage" data-id="${item.id}" ${qty<=0?'disabled':''}><i class="fas fa-ban"></i> هالك</button></td>`:''}
+      </tr>`;
+      if(!IS_ADMIN || state.openDamageId!==item.id) return main;
+      return main+`<tr class="dmg-row"><td colspan="${cols}">
+        <div class="wh-dropdown inline">
+          <div class="row-2">
+            <div class="form-group"><label>الكمية المتلفة * (المتاح ${qty})</label><input type="number" id="dmgQty" min="1" max="${qty}" step="1" value="1"></div>
+            <div class="form-group"><label>سبب الإتلاف *</label><input type="text" id="dmgReason" placeholder="اكتب سبب الإتلاف"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" data-action="cancel-damage"><i class="fas fa-times"></i> إلغاء</button>
+            <button class="btn btn-danger" data-action="save-damage" data-id="${item.id}"><i class="fas fa-save"></i> حفظ</button>
+          </div>
+        </div>
+      </td></tr>`;
+    }).join('');
+
+  return `<div class="container">
+    ${pageHead('العدة','fa-tools','back-home')}
+    ${registerBox}
+    <div class="wh-table-wrap" style="margin-top:12px;">
+      <table>
+        <thead><tr><th>اسم العدة</th><th>الكمية</th>${IS_ADMIN?'<th></th>':''}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    ${FOOTER}
+  </div>`;
+}
+
+function viewDamaged(){
+  const rows=state.damaged.length===0
+    ?'<tr><td colspan="4" class="no-data">لا توجد حالات هالك مسجلة</td></tr>'
+    :state.damaged.map(d=>`<tr>
+        <td>${esc(d.item_name)}</td>
+        <td><b>${d.quantity}</b></td>
+        <td>${esc(d.reason||d.status||'—')}</td>
+        <td>${esc(d.damaged_date||String(d.created_at||'').slice(0,10))}</td>
+      </tr>`).join('');
+
+  return `<div class="container">
+    ${pageHead('الهالك','fa-exclamation-triangle','back-home')}
+    <div class="wh-table-wrap" style="margin-top:12px;">
+      <table>
+        <thead><tr><th>اسم المعدة</th><th>الكمية المتلفة</th><th>سبب الإتلاف</th><th>تاريخ تسجيل الهالك</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    ${FOOTER}
+  </div>`;
+}
+
+function currentRoute(){
+  const h=location.hash.replace('#','');
+  return['equipment','damaged'].includes(h)?h:'home';
+}
+
+function render(){
+  const route=currentRoute();
+  const app=document.getElementById('app');
+  if(route==='equipment') app.innerHTML=viewEquipment();
+  else if(route==='damaged') app.innerHTML=viewDamaged();
+  else app.innerHTML=viewHome();
+}
+
+/* ===== الإجراءات ===== */
+async function submitRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const qty=toInt(document.getElementById('regQty').value);
+  if(!name){showToast('أدخل اسم العدة','error');return}
+  if(!Number.isInteger(qty)||qty<=0){showToast('أدخل كمية صحيحة أكبر من صفر','error');return}
+  await run(async()=>{
+    await Repo.register(name,qty);
+    state.openRegister=false;
+    showToast('✅ تم تسجيل العدة','success');
+  });
+}
+
+async function submitDamage(itemId){
+  const item=state.items.find(i=>i.id===itemId);
+  if(!item){showToast('المعدة غير موجودة','error');return}
+  const qty=toInt(document.getElementById('dmgQty').value);
+  const reason=document.getElementById('dmgReason').value.trim();
+  if(!Number.isInteger(qty)||qty<=0){showToast('أدخل كمية متلفة صحيحة','error');return}
+  if(qty>(parseInt(item.quantity,10)||0)){showToast(`الكمية المتاحة ${item.quantity} فقط`,'error');return}
+  if(!reason){showToast('أدخل سبب الإتلاف','error');return}
+  await run(async()=>{
+    await Repo.recordDamage(itemId,qty,reason);
+    state.openDamageId=null;
+    showToast('✅ تم تسجيل الهالك وخصمه من المخزن','success');
+  },'جاري تسجيل الهالك...');
+}
+
+document.getElementById('app').addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]');
+  if(!el||state.busy) return;
+  const action=el.dataset.action;
+  if(action==='back-payroll'){location.href='index.html';return}
+  if(action==='back-home'){location.hash='';return}
+  if(action==='toggle-register'){state.openRegister=!state.openRegister;state.openDamageId=null;render();return}
+  if(action==='open-damage'){state.openDamageId=el.dataset.id;state.openRegister=false;render();return}
+  if(action==='cancel-damage'){state.openDamageId=null;render();return}
+  if(!IS_ADMIN){showToast('غير مصرح لك بهذا الإجراء','error');return}
+  if(action==='register') submitRegister();
+  if(action==='save-damage') submitDamage(el.dataset.id);
+});
+
+window.addEventListener('hashchange',()=>{state.openRegister=false;state.openDamageId=null;render()});
+
+/* ===== التشغيل ===== */
+(async function init(){
+  if(!ROLE){location.replace('index.html');return}
+  showLoading(true,'جاري تحميل المخزن...');
+  try{await Repo.loadAll()}
+  catch(err){showToast(`فشل تحميل المخزن: ${err.message}`,'error')}
+  finally{showLoading(false)}
+  render();
+})();
+</script>
+</body>
+</html>

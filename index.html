@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة الموظفين</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#4a6cf7; --primary-light:#eef2ff;
+  --success:#16a34a; --success-light:#f0fdf4;
+  --danger:#dc2626; --danger-light:#fef2f2;
+  --warning:#d97706; --warning-light:#fffbeb;
+  --info:#0891b2; --info-light:#ecfeff;
+  --purple:#7c3aed; --purple-light:#f3e8ff;
+  --dark:#1e293b; --gray:#64748b; --gray-light:#f1f5f9;
+  --border:#e2e8f0; --bg:#f8fafc;
+  --radius:10px; --trans:.2s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--dark);line-height:1.6;min-height:100vh}
+.container{max-width:1000px;margin:20px auto;background:#fff;padding:24px;border-radius:var(--radius);border:1px solid var(--border)}
+h1{color:var(--dark);font-size:1.3rem;font-weight:700;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h1 i{margin-left:8px;color:var(--primary)}
+.btn{padding:8px 16px;border-radius:8px;font-weight:500;font-size:.85rem;border:1px solid transparent;cursor:pointer;transition:var(--trans);display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:#3b5bdb}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover:not(:disabled){background:#15803d}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover:not(:disabled){background:#b91c1c}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-warning:hover:not(:disabled){background:#b45309}
+.btn-info{background:var(--info);color:#fff}
+.btn-info:hover:not(:disabled){background:#0e7490}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-purple:hover:not(:disabled){background:#6d28d9}
+.btn-secondary{background:#fff;color:var(--gray);border-color:var(--border)}
+.btn-secondary:hover:not(:disabled){background:var(--gray-light)}
+.btn-sm{padding:5px 10px;font-size:.75rem}
+.btn-xs{padding:3px 8px;font-size:.7rem}
+.btn-block{width:100%;justify-content:center;padding:11px}
+.form-group{margin-bottom:14px}
+label{display:block;font-weight:500;font-size:.82rem;color:var(--gray);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.9rem;transition:var(--trans);background:#fff;color:var(--dark)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+input[readonly]{background:var(--gray-light);cursor:not-allowed}
+textarea{resize:vertical;min-height:60px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.section-title{font-size:.95rem;font-weight:600;color:var(--dark);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.section-title i{margin-left:6px;color:var(--primary)}
+.employee-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;transition:var(--trans)}
+.employee-card:hover{border-color:var(--primary);background:var(--primary-light)}
+.employee-name{font-weight:600;font-size:.92rem}
+.employee-name i{margin-left:8px;color:var(--primary)}
+.employee-actions{display:flex;gap:6px}
+.employee-info{flex:1;min-width:0}
+.emp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.emp-stat{border-radius:8px;padding:6px 10px;font-size:.72rem;display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--border);flex-wrap:wrap}
+.emp-stat span{color:var(--gray)}
+.emp-stat b{font-weight:700;font-size:.82rem;white-space:nowrap}
+.emp-stat small{font-size:.65rem;font-weight:500}
+.emp-stat.adv{background:var(--warning-light);border-color:#fed7aa}
+.emp-stat.adv b{color:#9a3412}
+.emp-stat.rem{background:var(--success-light);border-color:#bbf7d0}
+.emp-stat.rem b{color:var(--success)}
+.emp-stat.rem.neg{background:var(--danger-light);border-color:#fecaca}
+.emp-stat.rem.neg b{color:var(--danger)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--gray)}
+.empty-state i{font-size:2rem;color:#cbd5e1;margin-bottom:10px;display:block}
+.footer{text-align:center;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);color:var(--gray);font-size:.78rem}
+.footer i{color:var(--primary)}
+.loading{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9999;justify-content:center;align-items:center;flex-direction:column;color:#fff}
+.loading.active{display:flex}
+.spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:8px;z-index:10000;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,.12);animation:slideDown .25s;max-width:90%;font-size:.85rem}
+.toast.success{background:var(--success);color:#fff}
+.toast.error{background:var(--danger);color:#fff}
+.toast.info{background:var(--info);color:#fff}
+.toast.warning{background:var(--warning);color:#fff}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9998;display:none;justify-content:center;align-items:center;padding:20px;overflow-y:auto}
+.modal-overlay.active{display:flex}
+.modal-box{background:#fff;border-radius:var(--radius);padding:28px;max-width:400px;width:100%;text-align:center;animation:slideUp .25s}
+.modal-box .emoji{font-size:3rem;margin-bottom:10px}
+.modal-box h3{margin-bottom:10px;color:var(--dark)}
+.modal-box p{color:var(--gray);margin-bottom:16px;line-height:1.7;font-size:.88rem}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.edit-modal-box{background:#fff;border-radius:var(--radius);padding:24px;max-width:520px;width:100%;animation:slideUp .25s;max-height:90vh;overflow-y:auto}
+.edit-modal-box h3{margin-bottom:16px;font-size:1rem;color:var(--dark);padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.edit-modal-box h3 .close-x{cursor:pointer;color:var(--gray);font-size:1.1rem;transition:var(--trans)}
+.edit-modal-box h3 .close-x:hover{color:var(--danger)}
+.edit-modal-actions{display:flex;gap:8px;margin-top:16px}
+.edit-modal-actions .btn{flex:1;justify-content:center}
+.login-box{max-width:380px;margin:60px auto;background:#fff;padding:32px 28px;border-radius:var(--radius);border:1px solid var(--border);text-align:center}
+.login-box .logo{font-size:2.5rem;color:var(--primary);margin-bottom:14px}
+.login-box h2{margin-bottom:20px;font-weight:600;color:var(--dark)}
+.login-box .form-group{text-align:right}
+.login-box .footer-text{margin-top:20px;font-size:.8rem;color:var(--gray);border-top:1px solid var(--border);padding-top:14px}
+.login-box .footer-text i{color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:.82rem;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:center}
+th{background:var(--gray-light);color:var(--dark);font-weight:600;font-size:.78rem}
+tr:hover{background:var(--gray-light)}
+.no-data{text-align:center;padding:20px;color:var(--gray);font-size:.85rem}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:500}
+.badge-work{background:var(--primary-light);color:var(--primary)}
+.badge-vacation{background:var(--success-light);color:var(--success)}
+.badge-unpaid{background:var(--danger-light);color:var(--danger)}
+.badge-open{background:var(--warning-light);color:var(--warning)}
+.badge-partial{background:var(--info-light);color:var(--info)}
+.badge-closed{background:var(--success-light);color:var(--success)}
+.badge-refundable{background:var(--purple-light);color:var(--purple)}
+.badge-contribution{background:var(--success-light);color:var(--success)}
+.badge-expense{background:var(--danger-light);color:var(--danger)}
+
+/* Payer boxes */
+.payers-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.payer-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 12px;transition:var(--trans);cursor:pointer}
+.payer-box:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.06);border-color:var(--primary)}
+.payer-box .payer-name{font-size:.8rem;font-weight:600;color:var(--dark);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.payer-box .payer-name i{color:var(--primary);font-size:.85rem}
+.payer-box .payer-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.72rem;color:var(--gray)}
+.payer-box .payer-row b{font-weight:600;color:var(--dark);font-size:.75rem}
+.payer-box .payer-row.owed b{color:var(--purple)}
+.payer-box .payer-row.debt b{color:var(--danger)}
+.payer-box .payer-row.contribution b{color:var(--success)}
+.payer-box .payer-row.total{border-top:1px solid var(--border);margin-top:4px;padding-top:6px;font-weight:600}
+.payer-box .payer-row.total b{color:var(--primary);font-size:.85rem}
+
+.top-boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.top-box{border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;background:#fff}
+.top-box .lbl{font-size:.72rem;color:var(--gray);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:5px}
+.top-box .lbl i{font-size:.85rem}
+.top-box .val{font-size:1.35rem;font-weight:700;letter-spacing:-.5px}
+.top-box .sub{font-size:.65rem;color:var(--gray);margin-top:4px;opacity:.8}
+.top-box.balance{border-color:#c7d2fe;background:#f5f7ff}
+.top-box.balance .lbl{color:var(--primary)}.top-box.balance .lbl i{color:var(--primary)}
+.top-box.balance .val{color:var(--primary)}
+.top-box.balance .val.negative{color:var(--danger)}
+.top-box.deposits{border-color:#bfdbfe;background:#eff6ff}
+.top-box.deposits .lbl{color:#1e40af}.top-box.deposits .lbl i{color:#3b82f6}
+.top-box.deposits .val{color:#1e40af}
+.top-box.advances{border-color:#fed7aa;background:#fff7ed}
+.top-box.advances .lbl{color:#9a3412}.top-box.advances .lbl i{color:#ea580c}
+.top-box.advances .val{color:#9a3412}
+.top-box.expenses{border-color:#fecaca;background:#fff7f7}
+.top-box.expenses .lbl{color:var(--danger)}.top-box.expenses .lbl i{color:var(--danger)}
+.top-box.expenses .val{color:var(--danger)}
+
+.entry-area{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:20px}
+.entry-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.entry-tab{padding:12px 8px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:500;color:var(--gray);transition:var(--trans);display:flex;flex-direction:column;align-items:center;gap:5px}
+.entry-tab i{font-size:1.1rem}
+.entry-tab:hover{background:var(--gray-light)}
+.entry-tab.active{font-weight:600}
+.entry-tab[data-tab="deposit"].active{background:var(--purple-light);border-color:var(--purple);color:var(--purple)}
+.entry-tab[data-tab="advance"].active{background:var(--warning-light);border-color:var(--warning);color:var(--warning)}
+.entry-tab[data-tab="expense"].active{background:var(--danger-light);border-color:var(--danger);color:var(--danger)}
+.entry-form{display:none}.entry-form.active{display:block;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.type-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.type-option{padding:12px;border:2px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;transition:var(--trans);background:#fff}
+.type-option:hover{border-color:var(--primary)}
+.type-option.selected{border-color:var(--primary);background:var(--primary-light)}
+.type-option.selected.refundable{border-color:var(--purple);background:var(--purple-light)}
+.type-option.selected.contribution{border-color:var(--success);background:var(--success-light)}
+.type-option i{font-size:1.3rem;margin-bottom:4px;display:block}
+.type-option .name{font-weight:600;font-size:.82rem}
+.type-option .desc{font-size:.68rem;color:var(--gray);margin-top:2px}
+.type-option.refundable i{color:var(--purple)}
+.type-option.contribution i{color:var(--success)}
+
+.cash-panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;display:flex;flex-direction:column}
+.cash-panel .panel-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.cash-panel .panel-head h3{font-size:.88rem;font-weight:600;display:flex;align-items:center;gap:6px;color:var(--dark)}
+.cash-panel .panel-head h3 i{font-size:.95rem}
+.cash-panel .panel-head .total{font-size:.85rem;font-weight:600}
+.cash-panel.advances-panel .panel-head h3 i{color:var(--warning)}
+.cash-panel.advances-panel .panel-head .total{color:var(--warning)}
+.cash-panel.expenses-panel .panel-head h3 i{color:var(--danger)}
+.cash-panel.expenses-panel .panel-head .total{color:var(--danger)}
+.cash-panel.refundable-panel .panel-head h3 i{color:var(--purple)}
+.cash-panel.refundable-panel .panel-head .total{color:var(--purple)}
+.cash-panel.contrib-panel .panel-head h3 i{color:var(--success)}
+.cash-panel.contrib-panel .panel-head .total{color:var(--success)}
+.cash-panel.refunds-panel .panel-head h3 i{color:var(--info)}
+.cash-panel.refunds-panel .panel-head .total{color:var(--info)}
+
+.cash-list{overflow-y:auto;max-height:400px;padding:2px}
+.cash-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:.82rem;gap:6px;transition:var(--trans);flex-wrap:wrap}
+.cash-item:hover{background:var(--gray-light)}
+.cash-item:last-child{margin-bottom:0}
+.cash-item.closed-item{opacity:.65}
+.cash-item .info{flex:1;min-width:0}
+.cash-item .info .main{font-weight:600;color:var(--dark);word-break:break-word;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cash-item .info .sub{font-size:.72rem;color:var(--gray);margin-top:3px}
+.cash-item .info .sub b{color:var(--dark);font-weight:500}
+.cash-item .info .status-line{margin-top:4px;font-size:.7rem;display:flex;gap:8px;flex-wrap:wrap}
+.cash-item .info .status-line span{background:var(--gray-light);padding:2px 6px;border-radius:4px}
+.cash-item .amount{font-weight:600;font-size:.85rem;white-space:nowrap;padding:3px 8px;border-radius:6px}
+.cash-item .amount.advance{background:var(--warning-light);color:var(--warning)}
+.cash-item .amount.expense{background:var(--danger-light);color:var(--danger)}
+.cash-item .amount.refundable{background:var(--purple-light);color:var(--purple)}
+.cash-item .amount.contribution{background:var(--success-light);color:var(--success)}
+.cash-item .amount.refund{background:var(--info-light);color:var(--info)}
+.cash-item .amount.repayment{background:var(--success-light);color:var(--success)}
+.cash-item .actions{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap}
+.cash-item .act-btn{color:var(--gray);cursor:pointer;padding:4px 7px;opacity:.7;transition:var(--trans);font-size:.75rem;border:none;background:transparent;border-radius:5px;display:inline-flex;align-items:center;gap:4px}
+.cash-item .act-btn:hover{opacity:1;background:var(--gray-light)}
+.cash-item .act-btn.settle{color:var(--success)}.cash-item .act-btn.settle:hover{background:var(--success-light)}
+.cash-item .act-btn.refund{color:var(--info)}.cash-item .act-btn.refund:hover{background:var(--info-light)}
+.cash-item .act-btn.edit{color:var(--primary)}.cash-item .act-btn.edit:hover{background:var(--primary-light)}
+.cash-item .act-btn.del{color:var(--danger)}.cash-item .act-btn.del:hover{background:var(--danger-light)}
+.cash-empty{text-align:center;padding:30px 10px;color:#cbd5e1;font-size:.82rem}
+.cash-empty i{display:block;font-size:1.5rem;margin-bottom:6px}
+
+.statement-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.stmt-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stmt-box h4{font-size:.85rem;margin-bottom:10px;color:var(--dark);display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.stmt-box h4 i{color:var(--primary)}
+.stmt-line{display:flex;justify-content:space-between;padding:5px 0;font-size:.82rem}
+.stmt-line .lbl{color:var(--gray)}
+.stmt-line .val{font-weight:600;color:var(--dark)}
+.stmt-line.positive .val{color:var(--success)}
+.stmt-line.negative .val{color:var(--danger)}
+.stmt-line.total{border-top:2px solid var(--border);margin-top:6px;padding-top:8px;font-size:.9rem}
+.stmt-line.total .lbl{font-weight:600;color:var(--dark)}
+.stmt-line.total .val{font-size:1rem}
+
+@media(max-width:768px){
+  .container{padding:16px;margin:10px}
+  .row-2,.row-3{grid-template-columns:1fr}
+  table{font-size:.75rem}
+  th,td{padding:6px}
+  .employee-card{flex-direction:column;align-items:flex-start;gap:8px}
+  .employee-actions{align-self:flex-end}
+  .top-boxes{grid-template-columns:1fr 1fr}
+  .payers-summary{grid-template-columns:1fr}
+  .entry-tabs{grid-template-columns:1fr}
+  .statement-grid{grid-template-columns:1fr}
+  .type-selector{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="loading" id="loading"><div class="spinner"></div><span id="loadingText">جاري التحميل...</span></div>
+<div class="modal-overlay" id="restrictedModal">
+  <div class="modal-box">
+    <div class="emoji">🔒</div>
+    <h3>غير مصرح</h3>
+    <p>ليس لديك صلاحية لاستخدام هذا الزر. هذه الصفحة للعرض فقط.</p>
+    <button class="btn btn-primary" onclick="closeModal()">فهمت</button>
+  </div>
+</div>
+<div class="modal-overlay" id="editModal">
+  <div class="edit-modal-box">
+    <h3 id="editModalTitle">تعديل <span class="close-x" onclick="closeEditModal()">✕</span></h3>
+    <div id="editModalBody"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* =============================================
+   1) الإعدادات
+   ============================================= */
+const DB_CONFIG = {
+  url:'https://bhbcgmlygblmayxwelpw.supabase.co/rest/v1',
+  key:'sb_publishable_EaTCILAKXurGqvkdBTuhuA_52w3hZLa',
+  get headers(){return {'apikey':this.key,'Authorization':`Bearer ${this.key}`,'Content-Type':'application/json','Prefer':'return=representation'}}
+};
+
+const CASH_PAYERS = ['مهندس مؤنس', 'مهندس عمرو', 'عبدالله ندا'];
+
+const CASH_TYPES = {
+  deposit_refundable: {label:'إيداع مسترد', icon:'fa-undo', cls:'refundable', badge:'badge-refundable'},
+  deposit_contribution: {label:'مساهمة في العهدة', icon:'fa-hand-holding-heart', cls:'contribution', badge:'badge-contribution'},
+  advance: {label:'سلفة', icon:'fa-hand-holding-usd', cls:'advance', badge:'badge-open'},
+  expense: {label:'مصروف', icon:'fa-shopping-cart', cls:'expense', badge:'badge-expense'},
+  advance_repayment: {label:'سداد سلفة', icon:'fa-check-circle', cls:'repayment', badge:'badge-closed'},
+  refund: {label:'رد مبلغ مسترد', icon:'fa-undo-alt', cls:'refund', badge:'badge-partial'}
+};
+
+// أنواع قديمة -> جديدة (توافق خلفي)
+function normalizeType(t){
+  if(t==='deposit') return 'deposit_contribution';
+  if(t==='withdraw') return 'expense';
+  return t;
+}
+
+const AUTH = {
+  PASSWORDS:{admin:['SK_A803'], viewer:['Amr@26','Mns@26']},
+  role:null,
+  login(pwd){
+    if(this.PASSWORDS.admin.includes(pwd)){this.role='admin';return 'admin'}
+    if(this.PASSWORDS.viewer.includes(pwd)){this.role='viewer';return 'viewer'}
+    return null;
+  },
+  logout(){this.role=null;localStorage.removeItem('auth_role');Navigation.clear()},
+  isAdmin(){return this.role==='admin'},
+  isLoggedIn(){return !!this.role},
+  save(){localStorage.setItem('auth_role',this.role)},
+  load(){const r=localStorage.getItem('auth_role');if(r==='admin'||r==='viewer'){this.role=r;return true}return false},
+  guard(){if(!this.isAdmin()){showToast('غير مصرح لك بهذا الإجراء','error');return false}return true}
+};
+
+const Navigation = {
+  current:{page:'home',id:null},
+  init(){
+    window.addEventListener('popstate',e=>{
+      if(e.state && e.state.page) renderPage(e.state.page,e.state.id);
+      else if(AUTH.isLoggedIn()) goBack();
+    });
+  },
+  push(page,id=null){this.current={page,id};history.pushState({page,id},'','#'+page+(id?('/'+id):''))},
+  replace(page,id=null){this.current={page,id};history.replaceState({page,id},'','#'+page+(id?('/'+id):''))},
+  back(){history.back()},
+  clear(){this.current={page:'home',id:null};history.replaceState(null,'','#home')}
+};
+
+const LocalDB = {
+  KEY:'app_cache_v8',
+  load(){try{return JSON.parse(localStorage.getItem(this.KEY)||'{}')}catch(e){return{}}},
+  save(data){try{localStorage.setItem(this.KEY,JSON.stringify(data))}catch(e){}},
+  set(table,rows){const d=this.load();d[table]=rows;this.save(d)},
+  get(table){return this.load()[table]||[]}
+};
+
+async function dbFetch(path,opt={}){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+    const res=await fetch(`${DB_CONFIG.url}/${path}`,{...opt,headers:{...DB_CONFIG.headers,...(opt.headers||{})},signal:ctrl.signal});
+    clearTimeout(timer);
+    if(!res.ok){const txt=await res.text();throw new Error(`DB ${res.status}: ${txt}`)}
+    const txt=await res.text();
+    return txt?JSON.parse(txt):[];
+  }catch(err){clearTimeout(timer);throw err}
+}
+
+const DB = {
+  async list(table,query=''){
+    try{const rows=await dbFetch(`${table}?${query}`);LocalDB.set(table,rows);return rows}
+    catch(err){console.error(`[DB] list ${table}:`,err.message);const c=LocalDB.get(table);if(c.length)return c;showToast(`فشل تحميل ${table}`,'error');return []}
+  },
+  async create(table,data){
+    try{const rows=await dbFetch(table,{method:'POST',body:JSON.stringify(data)});const arr=Array.isArray(rows)?rows:[rows];const cache=LocalDB.get(table);LocalDB.set(table,[...arr,...cache]);return arr[0]}
+    catch(err){console.error(`[DB] create ${table}:`,err.message);showToast(`فشل الحفظ: ${err.message}`,'error');throw err}
+  },
+  async update(table,id,data){
+    try{const rows=await dbFetch(`${table}?id=eq.${id}`,{method:'PATCH',body:JSON.stringify(data)});const arr=Array.isArray(rows)?rows:[rows];LocalDB.set(table,LocalDB.get(table).map(x=>x.id===id?{...x,...data}:x));return arr[0]}
+    catch(err){showToast(`فشل التحديث`,'error');throw err}
+  },
+  async remove(table,id){
+    try{await dbFetch(`${table}?id=eq.${id}`,{method:'DELETE'});LocalDB.set(table,LocalDB.get(table).filter(x=>x.id!==id))}
+    catch(err){showToast(`فشل الحذف`,'error');throw err}
+  },
+  async upsert(table,data){
+    try{return await dbFetch(table,{method:'POST',body:JSON.stringify(data),headers:{'Prefer':'return=representation,resolution=merge-duplicates'}})}
+    catch(err){console.warn(`[DB] upsert ${table}:`,err.message);return []}
+  }
+};
+
+const state={employees:[],workRecords:[],withdrawals:[],penalties:[],cash:[],archives:[],stats:null,currentEmpId:null};
+
+function showLoading(s,msg='جاري التحميل...'){const el=document.getElementById('loading');document.getElementById('loadingText').textContent=msg;el.classList.toggle('active',s)}
+function showToast(msg,type='success'){const el=document.createElement('div');el.className=`toast ${type}`;el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+function closeModal(){document.getElementById('restrictedModal').classList.remove('active')}
+function fmt(n){return(parseFloat(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function today(){return new Date().toISOString().split('T')[0]}
+function to12(t){if(!t)return '';const[h,m]=t.split(':').map(Number);return `${String(h%12||12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`}
+function calcOvertimeHours(s,e,d){if(!s||!e)return 0;const[sh,sm]=s.split(':').map(Number);const[eh,em]=e.split(':').map(Number);let mins=eh*60+em-(sh*60+sm);if(mins<0)mins+=1440;return Math.max(0,mins/60-(d||8))}
+
+function calcStats(records,withdrawals,penalties,emp){
+  const dailyHours=emp?.dailyhours||8;
+  const dailyRate=(emp?.salary||0)/30;
+  const otRate=emp?.overtime_rate||0;
+  let workDays=0,vacationDays=0,unpaidDays=0,overtimeHours=0,totalAllowance=0,totalTransport=0;
+  (records||[]).forEach(r=>{
+    if(r.type==='vacation'){vacationDays++;return}
+    if(r.type==='unpaid'){unpaidDays++;return}
+    workDays++;
+    totalTransport+=(parseFloat(r.morningtransport)||0)+(parseFloat(r.eveningtransport)||0);
+    totalAllowance+=parseFloat(r.allowance)||0;
+    if(r.starttime&&r.endtime){const extra=calcOvertimeHours(r.starttime,r.endtime,dailyHours);if(extra>0)overtimeHours+=extra}
+  });
+  const extraDays=overtimeHours/dailyHours;
+  const overtimePay=overtimeHours*otRate;
+  const paidDays=workDays+extraDays+vacationDays;
+  const baseEarnings=paidDays*dailyRate;
+  const totalEarnings=baseEarnings+overtimePay+totalAllowance+totalTransport;
+  let totalWithdrawals=0;(withdrawals||[]).forEach(w=>totalWithdrawals+=parseFloat(w.amount)||0);
+  let totalPenalties=0;(penalties||[]).forEach(p=>totalPenalties+=parseFloat(p.amount)||0);
+  const totalDeductions=totalWithdrawals+totalPenalties;
+  return{workDays:paidDays,normalWorkDays:workDays,extraDays,overtimeHours,overtimePay,vacationDays,unpaidDays,
+    totalEarnings,baseEarnings,totalWithdrawals,totalPenalties,totalDeductions,balance:totalEarnings-totalDeductions,totalAllowance,totalTransport};
+}
+
+/* =============================================
+   محرك المحاسبة الموحد للعهدة
+   ============================================= */
+function computeCashAnalytics(cashList){
+  const analytics = {
+    fundBalance: 0,
+    totalDepositsRefundable: 0,
+    totalDepositsContribution: 0,
+    totalDeposits: 0,
+    totalAdvances: 0,
+    totalExpenses: 0,
+    totalRepayments: 0,
+    totalRefunds: 0,
+    totalAdvancesOutstanding: 0,
+    totalRefundableOutstanding: 0,
+    perPerson: {},     // key: 'payer:NAME' or 'emp:ID'
+    advances: [],      // {row, amount, repaid, remaining, status}
+    refundables: [],   // {row, amount, refunded, remaining}
+    lists: {refundable:[], contribution:[], advance:[], expense:[], repayment:[], refund:[]}
+  };
+
+  // تهيئة السلف
+  const advanceMap = {};
+  cashList.forEach(c=>{
+    const t = normalizeType(c.type);
+    if(t==='advance'){
+      advanceMap[c.id] = {
+        row: c,
+        amount: parseFloat(c.amount)||0,
+        repaid: 0,
+        remaining: parseFloat(c.amount)||0,
+        status: 'open'
+      };
+    }
+  });
+
+  // تهيئة الإيداعات المستردة
+  const refundableMap = {};
+  cashList.forEach(c=>{
+    const t = normalizeType(c.type);
+    if(t==='deposit_refundable'){
+      refundableMap[c.id] = {
+        row: c,
+        amount: parseFloat(c.amount)||0,
+        refunded: 0,
+        remaining: parseFloat(c.amount)||0
+      };
+    }
+  });
+
+  const ensurePerson = (key, base)=>{
+    if(!analytics.perPerson[key]){
+      analytics.perPerson[key] = {
+        key,
+        ...base,
+        paid_refundable: 0,
+        paid_contribution: 0,
+        refunded_to_them: 0,
+        advances_received: 0,
+        advances_repaid: 0,
+        advances_paid_for_others: 0,
+        expenses_paid: 0,
+        owed_to_them: 0,
+        owed_by_them: 0,
+        net: 0,
+        txns: []
+      };
+    }
+    return analytics.perPerson[key];
+  };
+
+  CASH_PAYERS.forEach(p=>ensurePerson('payer:'+p,{name:p,kind:'payer'}));
+
+  // المرور الأول: السلف والسدادات
+  cashList.forEach(c=>{
+    const t = normalizeType(c.type);
+    const amt = parseFloat(c.amount)||0;
+    if(t==='advance_repayment' && c.linked_to_id && advanceMap[c.linked_to_id]){
+      advanceMap[c.linked_to_id].repaid += amt;
+    }
+  });
+  Object.values(advanceMap).forEach(a=>{
+    a.remaining = Math.max(0, a.amount - a.repaid);
+    if(a.repaid >= a.amount - 0.01) a.status = 'closed';
+    else if(a.repaid > 0.01) a.status = 'partial';
+    else a.status = 'open';
+    analytics.advances.push(a);
+  });
+
+  // المرور الثاني: المبالغ المردودة
+  cashList.forEach(c=>{
+    const t = normalizeType(c.type);
+    const amt = parseFloat(c.amount)||0;
+    if(t==='refund' && c.linked_to_id && refundableMap[c.linked_to_id]){
+      refundableMap[c.linked_to_id].refunded += amt;
+    }
+  });
+  Object.values(refundableMap).forEach(r=>{
+    r.remaining = Math.max(0, r.amount - r.refunded);
+    analytics.refundables.push(r);
+  });
+
+  // المرور الثالث: تجميع الأرصدة
+  cashList.forEach(c=>{
+    const t = normalizeType(c.type);
+    const amt = parseFloat(c.amount)||0;
+    if(t==='deposit_refundable'){
+      analytics.totalDepositsRefundable += amt;
+      analytics.fundBalance += amt;
+      analytics.lists.refundable.push(c);
+      if(c.paid_by){
+        const p = ensurePerson('payer:'+c.paid_by,{name:c.paid_by,kind:'payer'});
+        p.paid_refundable += amt;
+        p.owed_to_them += amt;
+        p.txns.push(c);
+      }
+    } else if(t==='deposit_contribution'){
+      analytics.totalDepositsContribution += amt;
+      analytics.fundBalance += amt;
+      analytics.lists.contribution.push(c);
+      if(c.paid_by){
+        const p = ensurePerson('payer:'+c.paid_by,{name:c.paid_by,kind:'payer'});
+        p.paid_contribution += amt;
+        p.txns.push(c);
+      }
+    } else if(t==='advance'){
+      analytics.totalAdvances += amt;
+      analytics.fundBalance -= amt;
+      analytics.lists.advance.push(c);
+      if(c.paid_by){
+        const p = ensurePerson('payer:'+c.paid_by,{name:c.paid_by,kind:'payer'});
+        p.advances_paid_for_others += amt;
+        p.txns.push(c);
+      }
+      if(c.received_by){
+        const emp = state.employees.find(e=>e.id===c.received_by);
+        const k = 'emp:'+c.received_by;
+        const p = ensurePerson(k,{name:c.received_by_name||emp?.name||'—',kind:'employee',id:c.received_by});
+        p.advances_received += amt;
+        p.owed_by_them += amt;
+        p.txns.push(c);
+      }
+    } else if(t==='expense'){
+      analytics.totalExpenses += amt;
+      analytics.fundBalance -= amt;
+      analytics.lists.expense.push(c);
+      if(c.paid_by){
+        const p = ensurePerson('payer:'+c.paid_by,{name:c.paid_by,kind:'payer'});
+        p.expenses_paid += amt;
+        p.txns.push(c);
+      }
+    } else if(t==='advance_repayment'){
+      analytics.totalRepayments += amt;
+      analytics.fundBalance += amt;
+      analytics.lists.repayment.push(c);
+      if(c.received_by){
+        const emp = state.employees.find(e=>e.id===c.received_by);
+        const k = 'emp:'+c.received_by;
+        const p = ensurePerson(k,{name:c.received_by_name||emp?.name||'—',kind:'employee',id:c.received_by});
+        p.advances_repaid += amt;
+        p.owed_by_them = Math.max(0, p.owed_by_them - amt);
+        p.txns.push(c);
+      }
+    } else if(t==='refund'){
+      analytics.totalRefunds += amt;
+      analytics.fundBalance -= amt;
+      analytics.lists.refund.push(c);
+      if(c.paid_by){
+        const p = ensurePerson('payer:'+c.paid_by,{name:c.paid_by,kind:'payer'});
+        p.refunded_to_them += amt;
+        p.owed_to_them = Math.max(0, p.owed_to_them - amt);
+        p.txns.push(c);
+      }
+    }
+  });
+
+  analytics.totalDeposits = analytics.totalDepositsRefundable + analytics.totalDepositsContribution;
+  analytics.advances.forEach(a=>{ analytics.totalAdvancesOutstanding += a.remaining; });
+  analytics.refundables.forEach(r=>{ analytics.totalRefundableOutstanding += r.remaining; });
+
+  // حساب الصافي لكل شخص
+  Object.values(analytics.perPerson).forEach(p=>{
+    p.net = p.owed_to_them - p.owed_by_them;
+  });
+
+  return analytics;
+}
+
+/* =============================================
+   تحميل البيانات
+   ============================================= */
+async function loadEmployees(){state.employees=await DB.list('employees','select=*&order=created_at.asc');return state.employees}
+async function loadEmployeeData(id){
+  showLoading(true,'جاري التحميل...');
+  const[r,w,p]=await Promise.all([
+    DB.list('work_records',`employee_id=eq.${id}&order=date.asc`),
+    DB.list('withdrawals',`employee_id=eq.${id}&order=date.desc`),
+    DB.list('penalties',`employee_id=eq.${id}&order=date.desc`)
+  ]);
+  state.workRecords=r;state.withdrawals=w;state.penalties=p;
+  const emp=state.employees.find(e=>e.id===id);
+  if(emp) state.stats=calcStats(r,w,p,emp);
+  showLoading(false);
+  return state.stats;
+}
+async function loadCash(){state.cash=await DB.list('cash_accounts','select=*&order=date.desc,created_at.desc');return state.cash}
+
+/* =============================================
+   التنقل
+   ============================================= */
+function loadPage(page,id=null){if(!AUTH.isLoggedIn()){loadLoginPage();return}Navigation.push(page,id);renderPage(page,id)}
+function renderPage(page,id=null){
+  state.currentEmpId=id;
+  switch(page){
+    case 'home':loadHomePage();break;
+    case 'add':loadAddEdit();break;
+    case 'edit':loadAddEdit(id);break;
+    case 'employee':loadEmployeePage(id);break;
+    case 'archive':loadArchivePage(id);break;
+    case 'multi':loadMultiSelect();break;
+    case 'cash':loadCashPage();break;
+    case 'statement':loadStatementPage(id);break;
+    default:loadHomePage();
+  }
+}
+function goBack(){if(Navigation.current.page==='home'){AUTH.logout();loadLoginPage();return}Navigation.back()}
+function tryAction(page,id=null){if(!AUTH.guard())return;loadPage(page,id)}
+function openWarehouse(){if(!AUTH.isLoggedIn()){loadLoginPage();return}location.href='warehouse.html'}
+
+function loadLoginPage(){
+  document.getElementById('app').innerHTML=`
+    <div class="login-box">
+      <div class="logo"><i class="fas fa-users-cog"></i></div>
+      <h2>تسجيل الدخول</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-sign-in-alt"></i> دخول</button>
+      </form>
+      <div class="footer-text"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+    </div>`;
+  document.getElementById('loginForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const pwd=document.getElementById('loginPassword').value;
+    const role=AUTH.login(pwd);
+    if(role){AUTH.save();Navigation.clear();Navigation.push('home');showToast('مرحباً 👋','success');loadHomePage()}
+    else showToast('كلمة مرور خاطئة','error');
+  });
+}
+function logoutUser(){AUTH.logout();Navigation.clear();loadLoginPage();showToast('تم تسجيل الخروج','info')}
+
+/* =============================================
+   الرئيسية
+   ============================================= */
+/* إجمالي السلف لكل موظف (من جدول withdrawals وهو نفس المصدر المستخدم في حساب الرصيد) */
+let advancesByEmp={};
+async function loadAdvanceTotals(){
+  const rows=await DB.list('withdrawals','select=*');
+  const map={};
+  rows.forEach(w=>{map[w.employee_id]=(map[w.employee_id]||0)+(parseFloat(w.amount)||0)});
+  advancesByEmp=map;
+  return map;
+}
+function remainingOf(e){return (parseFloat(e.salary)||0)-(advancesByEmp[e.id]||0)}
+
+async function loadHomePage(){
+  showLoading(true);
+  await Promise.all([loadEmployees(),loadAdvanceTotals()]);
+  showLoading(false);
+  const isAdmin=AUTH.isAdmin();
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-users-cog"></i> إدارة الموظفين</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:.75rem;color:var(--gray);background:var(--gray-light);padding:4px 10px;border-radius:20px;">${isAdmin?'👑 مدير':'👀 مشاهد'}</span>
+          <button class="btn btn-secondary btn-sm" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin:16px 0;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="tryAction('add')"><i class="fas fa-user-plus"></i> إضافة موظف</button>
+        <button class="btn btn-success" onclick="tryAction('multi')"><i class="fas fa-users"></i> إضافة جماعية</button>
+        <button class="btn btn-info" onclick="loadPage('cash')"><i class="fas fa-wallet"></i> العهدة</button>
+        <button class="btn btn-purple" onclick="openWarehouse()"><i class="fas fa-warehouse"></i> المخزن</button>
+      </div>
+      <div>
+        ${state.employees.length===0?'<div class="empty-state"><i class="far fa-folder-open"></i><p>لا يوجد موظفين</p></div>':
+          state.employees.map(e=>`
+            <div class="employee-card">
+              <div class="employee-info">
+                <div class="employee-name"><i class="fas fa-user-tie"></i> ${e.name}</div>
+                <div class="emp-stats">
+                  <div class="emp-stat adv"><span>السلف</span><b>${fmt(advancesByEmp[e.id]||0)} <small>ج.م</small></b></div>
+                  <div class="emp-stat rem ${remainingOf(e)<0?'neg':''}"><span>المتبقي من الراتب الشهري</span><b>${remainingOf(e)<0?'−':''}${fmt(Math.abs(remainingOf(e)))} <small>ج.م</small></b></div>
+                </div>
+              </div>
+              <div class="employee-actions">
+                <button class="btn btn-primary btn-sm" onclick="loadPage('employee','${e.id}')"><i class="fas fa-eye"></i></button>
+                ${isAdmin?`
+                  <button class="btn btn-warning btn-sm" onclick="loadPage('edit','${e.id}')"><i class="fas fa-edit"></i></button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteEmp('${e.id}')"><i class="fas fa-trash"></i></button>
+                `:''}
+              </div>
+            </div>
+          `).join('')}
+      </div>
+      <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+    </div>`;
+}
+
+async function deleteEmp(id){
+  if(!AUTH.guard())return;
+  if(!confirm('تأكيد حذف الموظف؟'))return;
+  try{showLoading(true);await DB.remove('employees',id);await loadEmployees();showLoading(false);loadHomePage();showToast('تم الحذف','success')}
+  catch(e){showLoading(false)}
+}
+
+/* =============================================
+   إضافة/تعديل موظف
+   ============================================= */
+function loadAddEdit(id=null){
+  if(!AUTH.guard())return;
+  const isEdit=id!==null;
+  const emp=isEdit?state.employees.find(e=>e.id===id):null;
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-user-${isEdit?'edit':'plus'}"></i> ${isEdit?'تعديل':'إضافة'} موظف</h1>
+        <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+      </div>
+      <form id="empForm" style="margin-top:18px;">
+        <div class="form-group"><label>الاسم *</label><input type="text" id="fName" required value="${emp?.name||''}"></div>
+        <div class="form-group"><label>الوظيفة</label><input type="text" id="fPosition" value="${emp?.position||''}"></div>
+        <div class="row-2">
+          <div class="form-group"><label>الراتب الشهري</label><input type="number" id="fSalary" min="0" step="0.01" value="${emp?.salary||6000}"></div>
+          <div class="form-group"><label>ساعات العمل اليومية</label><input type="number" id="fHours" min="1" max="24" value="${emp?.dailyhours||8}"></div>
+        </div>
+        <div class="form-group"><label>سعر الساعة الإضافية (ج.م)</label><input type="number" id="fOtRate" min="0" step="0.01" value="${emp?.overtime_rate||0}"></div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save"></i> ${isEdit?'تحديث':'حفظ'}</button>
+      </form>
+      <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+    </div>`;
+  document.getElementById('empForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=document.getElementById('fName').value.trim();
+    if(!name){showToast('أدخل اسم الموظف','error');return}
+    const data={name,position:document.getElementById('fPosition').value.trim(),
+      salary:parseFloat(document.getElementById('fSalary').value)||0,
+      dailyhours:parseInt(document.getElementById('fHours').value)||8,
+      overtime_rate:parseFloat(document.getElementById('fOtRate').value)||0};
+    try{showLoading(true);if(isEdit)await DB.update('employees',id,data);else await DB.create('employees',data);await loadEmployees();showLoading(false);showToast(isEdit?'تم التحديث':'تم الإضافة','success');goBack()}
+    catch(e){showLoading(false)}
+  });
+}
+
+/* =============================================
+   الإضافة الجماعية
+   ============================================= */
+async function loadMultiSelect(){
+  if(!AUTH.guard())return;
+  await loadEmployees();
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-users"></i> إضافة جماعية</h1>
+        <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+      </div>
+      <div style="background:var(--gray-light);border-radius:8px;padding:14px;margin:16px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-weight:600;font-size:.85rem;">اختر الموظفين</span>
+          <button class="btn btn-primary btn-sm" onclick="toggleAll()">تحديد/إلغاء الكل</button>
+        </div>
+        <div id="empCheckList">${state.employees.map(e=>`
+          <div style="display:flex;align-items:center;gap:8px;padding:5px 0;">
+            <input type="checkbox" id="chk_${e.id}" value="${e.id}" style="width:auto;">
+            <label for="chk_${e.id}" style="margin:0;font-weight:normal;cursor:pointer;">${e.name}</label>
+          </div>
+        `).join('')}</div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <div class="section-title"><i class="fas fa-plus-circle"></i> بيانات اليوم</div>
+        <div class="row-2">
+          <div class="form-group"><label>التاريخ</label><input type="date" id="mDate" value="${today()}"></div>
+          <div class="form-group"><label>الموقع</label><input type="text" id="mSite" placeholder="اسم الموقع"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>الدخول</label><input type="time" id="mStart" value="08:00"></div>
+          <div class="form-group"><label>الخروج</label><input type="time" id="mEnd" value="16:00"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="mMorning" min="0" step="0.01" value="0"></div>
+          <div class="form-group"><label>مواصلات عودة</label><input type="number" id="mEvening" min="0" step="0.01" value="0"></div>
+        </div>
+        <div class="form-group"><label>البدل</label><input type="number" id="mAllowance" min="0" step="0.01" value="0"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary" onclick="addMultiDays('work')"><i class="fas fa-check"></i> عمل</button>
+          <button class="btn btn-success" onclick="addMultiDays('vacation')"><i class="fas fa-umbrella-beach"></i> إجازة</button>
+          <button class="btn btn-danger" onclick="addMultiDays('unpaid')"><i class="fas fa-calendar-times"></i> غياب</button>
+        </div>
+      </div>
+      <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+    </div>`;
+}
+function toggleAll(){const cbs=document.querySelectorAll('#empCheckList input[type="checkbox"]');const all=Array.from(cbs).every(c=>c.checked);cbs.forEach(c=>c.checked=!all)}
+
+async function addMultiDays(type){
+  if(!AUTH.guard())return;
+  const ids=Array.from(document.querySelectorAll('#empCheckList input:checked')).map(c=>c.value);
+  if(!ids.length){showToast('اختر موظفين','error');return}
+  const date=document.getElementById('mDate').value;
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const data={date,sitename:document.getElementById('mSite').value.trim(),
+    starttime:document.getElementById('mStart').value,endtime:document.getElementById('mEnd').value,
+    morningtransport:parseFloat(document.getElementById('mMorning').value)||0,
+    eveningtransport:parseFloat(document.getElementById('mEvening').value)||0,
+    allowance:parseFloat(document.getElementById('mAllowance').value)||0,type};
+  showLoading(true,`إضافة لـ ${ids.length}...`);
+  let ok=0;
+  for(const id of ids){try{await DB.create('work_records',{...data,employee_id:id});await updateArchive(id,date.substring(0,7));ok++}catch(e){}}
+  showLoading(false);showToast(`تم لـ ${ok} من ${ids.length}`,ok===ids.length?'success':'warning');goBack();
+}
+
+/* =============================================
+   صفحة العُهدة - النسخة المحاسبية الجديدة
+   ============================================= */
+let cashActiveTab='deposit';
+let cashDepositType='deposit_refundable';
+
+async function loadCashPage(){
+  showLoading(true);
+  await Promise.all([loadCash(),loadEmployees()]);
+  showLoading(false);
+
+  const isAdmin = AUTH.isAdmin();
+  const A = computeCashAnalytics(state.cash);
+  const isNeg = A.fundBalance < 0;
+
+  // صندوق كل دافع
+  const payersBoxes = CASH_PAYERS.map(p=>{
+    const key='payer:'+p;
+    const P=A.perPerson[key]||{paid_refundable:0,paid_contribution:0,refunded_to_them:0,owed_to_them:0,owed_by_them:0,net:0,expenses_paid:0,advances_paid_for_others:0};
+    return `
+      <div class="payer-box" onclick="loadPage('statement','${encodeURIComponent(key)}')" title="كشف حساب">
+        <div class="payer-name"><i class="fas fa-user-circle"></i> ${p}</div>
+        <div class="payer-row"><span>إيداعات مستردة</span><b>${fmt(P.paid_refundable)}</b></div>
+        <div class="payer-row"><span>مساهمات</span><b>${fmt(P.paid_contribution)}</b></div>
+        <div class="payer-row"><span>رد إليه</span><b>−${fmt(P.refunded_to_them)}</b></div>
+        <div class="payer-row owed"><span>مستحق له</span><b>${fmt(P.owed_to_them)}</b></div>
+        ${P.owed_by_them>0.01?`<div class="payer-row debt"><span>عليه (سلف)</span><b>${fmt(P.owed_by_them)}</b></div>`:''}
+        <div class="payer-row total"><span>صافي موقفه</span><b style="color:${P.net<0?'var(--danger)':'var(--purple)'}">${P.net<0?'−':''}${fmt(Math.abs(P.net))}</b></div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-wallet"></i> العهدة — الدفتر المالي</h1>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:.75rem;color:var(--gray);background:var(--gray-light);padding:4px 10px;border-radius:20px;">${isAdmin?'👑 مدير':'👀 مشاهد'}</span>
+          <button class="btn btn-purple btn-sm" onclick="loadPage('statement','all')"><i class="fas fa-file-invoice"></i> كشوف الحسابات</button>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+      </div>
+
+      <div class="top-boxes">
+        <div class="top-box balance">
+          <div class="lbl"><i class="fas fa-wallet"></i> رصيد الصندوق</div>
+          <div class="val ${isNeg?'negative':''}">${isNeg?'−':''}${fmt(Math.abs(A.fundBalance))} <span style="font-size:.75rem;">ج.م</span></div>
+          <div class="sub">${isNeg?'عجز':'المتاح فعليًا'}</div>
+        </div>
+        <div class="top-box deposits">
+          <div class="lbl"><i class="fas fa-arrow-down"></i> إجمالي الإيداعات</div>
+          <div class="val">${fmt(A.totalDeposits)}</div>
+          <div class="sub">مسترد ${fmt(A.totalDepositsRefundable)} · مساهمة ${fmt(A.totalDepositsContribution)}</div>
+        </div>
+        <div class="top-box advances">
+          <div class="lbl"><i class="fas fa-hand-holding-usd"></i> سلف غير مسددة</div>
+          <div class="val">${fmt(A.totalAdvancesOutstanding)}</div>
+          <div class="sub">إجمالي السلف ${fmt(A.totalAdvances)}</div>
+        </div>
+        <div class="top-box expenses">
+          <div class="lbl"><i class="fas fa-shopping-cart"></i> المصروفات</div>
+          <div class="val">${fmt(A.totalExpenses)}</div>
+          <div class="sub">مبالغ مستردة متبقية ${fmt(A.totalRefundableOutstanding)}</div>
+        </div>
+      </div>
+
+      <div class="payers-summary">${payersBoxes}</div>
+
+      <div class="entry-area">
+        <div class="entry-tabs">
+          <button class="entry-tab ${cashActiveTab==='deposit'?'active':''}" data-tab="deposit" onclick="switchCashTab('deposit')"><i class="fas fa-arrow-down"></i><span>إيداع</span></button>
+          <button class="entry-tab ${cashActiveTab==='advance'?'active':''}" data-tab="advance" onclick="switchCashTab('advance')"><i class="fas fa-hand-holding-usd"></i><span>سلفة</span></button>
+          <button class="entry-tab ${cashActiveTab==='expense'?'active':''}" data-tab="expense" onclick="switchCashTab('expense')"><i class="fas fa-shopping-cart"></i><span>مصروف</span></button>
+        </div>
+
+        <!-- إيداع -->
+        <div class="entry-form ${cashActiveTab==='deposit'?'active':''}" id="form-deposit">
+          ${isAdmin?`
+          <div class="type-selector">
+            <div class="type-option refundable ${cashDepositType==='deposit_refundable'?'selected':''}" onclick="setDepositType('deposit_refundable')">
+              <i class="fas fa-undo"></i>
+              <div class="name">إيداع مسترد</div>
+              <div class="desc">يبقى مستحقًا لصاحبه</div>
+            </div>
+            <div class="type-option contribution ${cashDepositType==='deposit_contribution'?'selected':''}" onclick="setDepositType('deposit_contribution')">
+              <i class="fas fa-hand-holding-heart"></i>
+              <div class="name">مساهمة في العهدة</div>
+              <div class="desc">لا يُسجّل كدين</div>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>مين دفع؟ *</label><select id="depPaidBy"><option value="">— اختر —</option>${CASH_PAYERS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select></div>
+            <div class="form-group"><label>المبلغ *</label><input type="number" id="depAmount" min="0.01" step="0.01" placeholder="0.00"></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>التاريخ</label><input type="date" id="depDate" value="${today()}"></div>
+            <div class="form-group"><label>ملاحظات</label><input type="text" id="depNotes" placeholder="اختياري"></div>
+          </div>
+          <button class="btn btn-success btn-block" onclick="saveDeposit()"><i class="fas fa-save"></i> حفظ الإيداع</button>
+          `:'<div class="cash-empty"><i class="fas fa-lock"></i>عرض فقط</div>'}
+        </div>
+
+        <!-- سلفة -->
+        <div class="entry-form ${cashActiveTab==='advance'?'active':''}" id="form-advance">
+          ${isAdmin?`
+          <div class="row-2">
+            <div class="form-group"><label>مين دفع السلفة (من العهدة)؟ *</label><select id="advPaidBy"><option value="">— اختر —</option>${CASH_PAYERS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select></div>
+            <div class="form-group"><label>مين استلم السلفة؟ *</label><select id="advReceivedBy"><option value="">— اختر —</option>${state.employees.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>المبلغ *</label><input type="number" id="advAmount" min="0.01" step="0.01" placeholder="0.00"></div>
+            <div class="form-group"><label>التاريخ</label><input type="date" id="advDate" value="${today()}"></div>
+          </div>
+          <div class="form-group"><label>سبب السلفة / ملاحظات</label><input type="text" id="advReason" placeholder="اختياري"></div>
+          <div style="background:var(--warning-light);border:1px solid var(--warning);border-radius:8px;padding:10px;font-size:.78rem;color:#92400e;margin-bottom:10px;">
+            <i class="fas fa-info-circle"></i> السلفة تُسجَّل كمبلغ مستحق على المستلم حتى يتم سدادها.
+          </div>
+          <button class="btn btn-warning btn-block" onclick="saveAdvance()"><i class="fas fa-save"></i> حفظ السلفة</button>
+          `:'<div class="cash-empty"><i class="fas fa-lock"></i>عرض فقط</div>'}
+        </div>
+
+        <!-- مصروف -->
+        <div class="entry-form ${cashActiveTab==='expense'?'active':''}" id="form-expense">
+          ${isAdmin?`
+          <div class="row-2">
+            <div class="form-group"><label>بند المصروف *</label><input type="text" id="expCategory" placeholder="مثال: مواصلات، أدوات، صيانة"></div>
+            <div class="form-group"><label>المبلغ *</label><input type="number" id="expAmount" min="0.01" step="0.01" placeholder="0.00"></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>مين دفع (من العهدة)؟ *</label><select id="expPaidBy"><option value="">— اختر —</option>${CASH_PAYERS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select></div>
+            <div class="form-group"><label>مين استلم المبلغ؟ *</label><input type="text" id="expReceivedBy" placeholder="اسم المستلم / المورد"></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>التاريخ</label><input type="date" id="expDate" value="${today()}"></div>
+            <div class="form-group"><label>وصف المصروف *</label><input type="text" id="expReason" placeholder="اكتب وصف المصروف"></div>
+          </div>
+          <button class="btn btn-danger btn-block" onclick="saveExpense()"><i class="fas fa-save"></i> حفظ المصروف</button>
+          `:'<div class="cash-empty"><i class="fas fa-lock"></i>عرض فقط</div>'}
+        </div>
+      </div>
+
+      <!-- السلف -->
+      <div class="cash-panel advances-panel">
+        <div class="panel-head">
+          <h3><i class="fas fa-hand-holding-usd"></i> السلف</h3>
+          <span class="total">غير مسدد: ${fmt(A.totalAdvancesOutstanding)} ج.م</span>
+        </div>
+        <div class="cash-list">
+          ${A.advances.length===0?'<div class="cash-empty"><i class="fas fa-inbox"></i>لا توجد سلف</div>':
+            A.advances.map(a=>renderAdvanceItem(a,isAdmin)).join('')}
+        </div>
+      </div>
+
+      <!-- المبالغ المستردة -->
+      <div class="cash-panel refundable-panel">
+        <div class="panel-head">
+          <h3><i class="fas fa-undo"></i> إيداعات مستردة (مستحق لأصحابها)</h3>
+          <span class="total">متبقي: ${fmt(A.totalRefundableOutstanding)} ج.م</span>
+        </div>
+        <div class="cash-list">
+          ${A.refundables.length===0?'<div class="cash-empty"><i class="fas fa-inbox"></i>لا توجد إيداعات مستردة</div>':
+            A.refundables.map(r=>renderRefundableItem(r,isAdmin)).join('')}
+        </div>
+      </div>
+
+      <!-- المصروفات -->
+      <div class="cash-panel expenses-panel">
+        <div class="panel-head">
+          <h3><i class="fas fa-shopping-cart"></i> المصروفات</h3>
+          <span class="total">${fmt(A.totalExpenses)} ج.م</span>
+        </div>
+        <div class="cash-list">
+          ${A.lists.expense.length===0?'<div class="cash-empty"><i class="fas fa-inbox"></i>لا توجد مصروفات</div>':
+            A.lists.expense.map(c=>renderExpenseItem(c,isAdmin)).join('')}
+        </div>
+      </div>
+
+      <!-- المساهمات -->
+      <div class="cash-panel contrib-panel">
+        <div class="panel-head">
+          <h3><i class="fas fa-hand-holding-heart"></i> مساهمات في العهدة</h3>
+          <span class="total">${fmt(A.totalDepositsContribution)} ج.م</span>
+        </div>
+        <div class="cash-list">
+          ${A.lists.contribution.length===0?'<div class="cash-empty"><i class="fas fa-inbox"></i>لا توجد مساهمات</div>':
+            A.lists.contribution.map(c=>renderContributionItem(c,isAdmin)).join('')}
+        </div>
+      </div>
+
+      <!-- المبالغ المردودة -->
+      ${A.lists.refund.length>0?`
+      <div class="cash-panel refunds-panel">
+        <div class="panel-head">
+          <h3><i class="fas fa-undo-alt"></i> المبالغ المردودة</h3>
+          <span class="total">${fmt(A.totalRefunds)} ج.م</span>
+        </div>
+        <div class="cash-list">
+          ${A.lists.refund.map(c=>renderRefundItem(c,isAdmin)).join('')}
+        </div>
+      </div>`:''}
+
+      <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+    </div>`;
+}
+
+function switchCashTab(tab){
+  cashActiveTab=tab;
+  document.querySelectorAll('.entry-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.entry-form').forEach(f=>f.classList.toggle('active',f.id==='form-'+tab));
+}
+function setDepositType(t){
+  cashDepositType=t;
+  document.querySelectorAll('.type-option').forEach(o=>o.classList.remove('selected'));
+  document.querySelector(`.type-option.${t==='deposit_refundable'?'refundable':'contribution'}`).classList.add('selected');
+}
+
+/* ========== إنشاء السلفة بعملية ذرية ========== */
+async function createAdvance(p){
+  return dbFetch('rpc/create_advance',{method:'POST',body:JSON.stringify({
+    p_date:p.date,p_amount:p.amount,p_paid_by:p.paidBy,
+    p_employee_id:p.employeeId,p_employee_name:p.employeeName,p_reason:p.reason
+  })});
+}
+
+/* ========== حفظ العمليات ========== */
+async function saveDeposit(){
+  if(!AUTH.guard())return;
+  const paidBy=document.getElementById('depPaidBy').value;
+  const amount=parseFloat(document.getElementById('depAmount').value);
+  const date=document.getElementById('depDate').value;
+  const notes=document.getElementById('depNotes').value.trim();
+  if(!paidBy){showToast('اختر مين دفع','error');return}
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const isRef = cashDepositType==='deposit_refundable';
+  try{
+    showLoading(true);
+    await DB.create('cash_accounts',{
+      date,type:cashDepositType,amount,
+      reason: isRef?'إيداع مسترد':'مساهمة في العهدة',
+      category: isRef?'refundable':'contribution',
+      payment_method:'cash',paid_by:paidBy,notes:notes||''
+    });
+    showLoading(false);showToast(isRef?'✅ تم تسجيل الإيداع المسترد':'✅ تم تسجيل المساهمة','success');loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+async function saveAdvance(){
+  if(!AUTH.guard())return;
+  const paidBy=document.getElementById('advPaidBy').value;
+  const receivedBy=document.getElementById('advReceivedBy').value;
+  const amount=parseFloat(document.getElementById('advAmount').value);
+  const date=document.getElementById('advDate').value;
+  const reason=document.getElementById('advReason').value.trim();
+  if(!paidBy){showToast('اختر مين دفع السلفة','error');return}
+  if(!receivedBy){showToast('اختر مين استلم السلفة','error');return}
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const recEmp=state.employees.find(e=>e.id===receivedBy);
+  try{
+    showLoading(true,'جاري الحفظ...');
+    await createAdvance({date,amount,paidBy,employeeId:receivedBy,employeeName:recEmp?.name||'',reason:reason||'سلفة'});
+    showLoading(false);showToast('✅ تم تسجيل السلفة','success');loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+async function saveExpense(){
+  if(!AUTH.guard())return;
+  const category=document.getElementById('expCategory').value.trim();
+  const amount=parseFloat(document.getElementById('expAmount').value);
+  const paidBy=document.getElementById('expPaidBy').value;
+  const receivedBy=document.getElementById('expReceivedBy').value.trim();
+  const date=document.getElementById('expDate').value;
+  const reason=document.getElementById('expReason').value.trim();
+  if(!category){showToast('أدخل بند المصروف','error');return}
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(!paidBy){showToast('اختر مين دفع','error');return}
+  if(!receivedBy){showToast('أدخل اسم مستلم المبلغ','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  if(!reason){showToast('أدخل وصف المصروف','error');return}
+  try{
+    showLoading(true);
+    await DB.create('cash_accounts',{
+      date,type:'expense',amount,category,reason,
+      payment_method:'cash',paid_by:paidBy,received_by_name:receivedBy
+    });
+    showLoading(false);showToast('✅ تم تسجيل المصروف','success');loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+/* ========== عرض العناصر ========== */
+function renderAdvanceItem(a,isAdmin){
+  const c=a.row;
+  const statusMap = {open:'مفتوحة',partial:'مسددة جزئيًا',closed:'مسددة بالكامل'};
+  const statusCls = {open:'badge-open',partial:'badge-partial',closed:'badge-closed'};
+  return `<div class="cash-item ${a.status==='closed'?'closed-item':''}">
+    <div class="info">
+      <div class="main">
+        <i class="fas fa-user-circle" style="color:var(--warning)"></i>
+        ${c.received_by_name||'—'}
+        <span class="badge ${statusCls[a.status]}">${statusMap[a.status]}</span>
+      </div>
+      <div class="sub">${c.date} • دفعها: <b>${c.paid_by||'—'}</b>${c.reason&&c.reason!=='سلفة'?' • '+c.reason:''}</div>
+      ${a.repaid>0?`<div class="status-line"><span>مسدد: ${fmt(a.repaid)}</span><span>متبقي: ${fmt(a.remaining)}</span></div>`:''}
+    </div>
+    <div class="amount advance">${fmt(a.amount)}</div>
+    ${isAdmin?`<div class="actions">
+      ${a.status!=='closed'?`<button class="act-btn settle" onclick="openSettleModal('${c.id}')" title="سداد"><i class="fas fa-check-circle"></i> سداد</button>`:''}
+      <button class="act-btn edit" onclick="openEditModal('${c.id}')" title="تعديل"><i class="fas fa-edit"></i></button>
+      <button class="act-btn del" onclick="deleteCash('${c.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+    </div>`:''}
+  </div>`;
+}
+
+function renderRefundableItem(r,isAdmin){
+  const c=r.row;
+  const closed = r.remaining <= 0.01;
+  return `<div class="cash-item ${closed?'closed-item':''}">
+    <div class="info">
+      <div class="main">
+        <i class="fas fa-undo" style="color:var(--purple)"></i>
+        ${c.paid_by||'—'}
+        ${closed?'<span class="badge badge-closed">مردود بالكامل</span>':(r.refunded>0?'<span class="badge badge-partial">مردود جزئيًا</span>':'<span class="badge badge-refundable">مسترد</span>')}
+      </div>
+      <div class="sub">${c.date}${c.notes?' • '+c.notes:''}</div>
+      ${r.refunded>0?`<div class="status-line"><span>مردود: ${fmt(r.refunded)}</span><span>متبقي: ${fmt(r.remaining)}</span></div>`:''}
+    </div>
+    <div class="amount refundable">${fmt(r.amount)}</div>
+    ${isAdmin?`<div class="actions">
+      ${!closed?`<button class="act-btn refund" onclick="openRefundModal('${c.id}')" title="رد مبلغ"><i class="fas fa-undo-alt"></i> رد</button>`:''}
+      <button class="act-btn edit" onclick="openEditModal('${c.id}')" title="تعديل"><i class="fas fa-edit"></i></button>
+      <button class="act-btn del" onclick="deleteCash('${c.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+    </div>`:''}
+  </div>`;
+}
+
+function renderContributionItem(c,isAdmin){
+  return `<div class="cash-item">
+    <div class="info">
+      <div class="main"><i class="fas fa-hand-holding-heart" style="color:var(--success)"></i> ${c.paid_by||'—'}</div>
+      <div class="sub">${c.date}${c.notes?' • '+c.notes:''}</div>
+    </div>
+    <div class="amount contribution">${fmt(c.amount)}</div>
+    ${isAdmin?`<div class="actions">
+      <button class="act-btn edit" onclick="openEditModal('${c.id}')" title="تعديل"><i class="fas fa-edit"></i></button>
+      <button class="act-btn del" onclick="deleteCash('${c.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+    </div>`:''}
+  </div>`;
+}
+
+function renderExpenseItem(c,isAdmin){
+  return `<div class="cash-item">
+    <div class="info">
+      <div class="main"><i class="fas fa-shopping-cart" style="color:var(--danger)"></i> ${c.reason||'مصروف'}</div>
+      <div class="sub">${c.date} • دفعها: <b>${c.paid_by||'—'}</b>${c.received_by_name?' • استلمها: '+c.received_by_name:''}${c.category?' • '+c.category:''}</div>
+    </div>
+    <div class="amount expense">− ${fmt(c.amount)}</div>
+    ${isAdmin?`<div class="actions">
+      <button class="act-btn edit" onclick="openEditModal('${c.id}')" title="تعديل"><i class="fas fa-edit"></i></button>
+      <button class="act-btn del" onclick="deleteCash('${c.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+    </div>`:''}
+  </div>`;
+}
+
+function renderRefundItem(c,isAdmin){
+  return `<div class="cash-item">
+    <div class="info">
+      <div class="main"><i class="fas fa-undo-alt" style="color:var(--info)"></i> رد إلى ${c.paid_by||'—'}</div>
+      <div class="sub">${c.date}${c.reason?' • '+c.reason:''}</div>
+    </div>
+    <div class="amount refund">− ${fmt(c.amount)}</div>
+    ${isAdmin?`<div class="actions">
+      <button class="act-btn del" onclick="deleteCash('${c.id}')" title="حذف"><i class="fas fa-trash"></i></button>
+    </div>`:''}
+  </div>`;
+}
+
+/* ========== مودال السداد ========== */
+function openSettleModal(advanceId){
+  if(!AUTH.guard())return;
+  const adv = state.cash.find(c=>c.id===advanceId);
+  if(!adv || normalizeType(adv.type)!=='advance'){showToast('السلفة غير موجودة','error');return}
+  const repaid = state.cash
+    .filter(x=>normalizeType(x.type)==='advance_repayment' && x.linked_to_id===advanceId)
+    .reduce((s,x)=>s+(parseFloat(x.amount)||0),0);
+  const remaining = Math.max(0, (parseFloat(adv.amount)||0) - repaid);
+
+  document.getElementById('editModalTitle').innerHTML=`
+    <span><i class="fas fa-check-circle" style="color:var(--success)"></i> سداد سلفة</span>
+    <span class="close-x" onclick="closeEditModal()">✕</span>`;
+
+  document.getElementById('editModalBody').innerHTML=`
+    <div style="background:var(--gray-light);border-radius:8px;padding:12px;margin-bottom:14px;font-size:.85rem;">
+      <div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:var(--gray)">المستلم:</span><b>${adv.received_by_name||'—'}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:var(--gray)">قيمة السلفة:</span><b>${fmt(adv.amount)} ج.م</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:var(--gray)">تم سداده:</span><b style="color:var(--success)">${fmt(repaid)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span style="color:var(--gray)">المتبقي:</span><b style="color:var(--danger);font-size:1rem;">${fmt(remaining)}</b></div>
+    </div>
+    <div class="form-group">
+      <label>المبلغ المراد سداده *</label>
+      <input type="number" id="settleAmount" min="0.01" step="0.01" max="${remaining}" value="${remaining}">
+    </div>
+    <div class="row-2">
+      <div class="form-group"><label>التاريخ</label><input type="date" id="settleDate" value="${today()}"></div>
+      <div class="form-group"><label>ملاحظات</label><input type="text" id="settleNotes" placeholder="اختياري"></div>
+    </div>
+    <div class="edit-modal-actions">
+      <button class="btn btn-secondary" onclick="closeEditModal()"><i class="fas fa-times"></i> إلغاء</button>
+      <button class="btn btn-success" onclick="confirmSettle('${advanceId}','${remaining}')"><i class="fas fa-save"></i> تأكيد السداد</button>
+    </div>`;
+
+  document.getElementById('editModal').classList.add('active');
+}
+
+async function confirmSettle(advanceId, remainingStr){
+  if(!AUTH.guard())return;
+  const remaining = parseFloat(remainingStr)||0;
+  const amount = parseFloat(document.getElementById('settleAmount').value);
+  const date = document.getElementById('settleDate').value;
+  const notes = document.getElementById('settleNotes').value.trim();
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(amount>remaining+0.01){showToast('المبلغ أكبر من المتبقي','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const adv = state.cash.find(c=>c.id===advanceId);
+  if(!adv){showToast('السلفة غير موجودة','error');return}
+  try{
+    showLoading(true,'جاري السداد...');
+    await DB.create('cash_accounts',{
+      date,type:'advance_repayment',amount,reason:notes||'سداد سلفة',
+      category:'settlement',payment_method:'cash',
+      received_by:adv.received_by,received_by_name:adv.received_by_name,
+      linked_to_id:advanceId
+    });
+    showLoading(false);closeEditModal();showToast('✅ تم تسجيل السداد','success');loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+/* ========== مودال الرد ========== */
+function openRefundModal(depositId){
+  if(!AUTH.guard())return;
+  const dep = state.cash.find(c=>c.id===depositId);
+  if(!dep || normalizeType(dep.type)!=='deposit_refundable'){showToast('الإيداع غير موجود','error');return}
+  const refunded = state.cash
+    .filter(x=>normalizeType(x.type)==='refund' && x.linked_to_id===depositId)
+    .reduce((s,x)=>s+(parseFloat(x.amount)||0),0);
+  const remaining = Math.max(0, (parseFloat(dep.amount)||0) - refunded);
+
+  document.getElementById('editModalTitle').innerHTML=`
+    <span><i class="fas fa-undo-alt" style="color:var(--info)"></i> رد مبلغ مسترد</span>
+    <span class="close-x" onclick="closeEditModal()">✕</span>`;
+
+  document.getElementById('editModalBody').innerHTML=`
+    <div style="background:var(--gray-light);border-radius:8px;padding:12px;margin-bottom:14px;font-size:.85rem;">
+      <div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:var(--gray)">صاحب المبلغ:</span><b>${dep.paid_by||'—'}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:var(--gray)">قيمة الإيداع:</span><b>${fmt(dep.amount)} ج.م</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:var(--gray)">تم رده:</span><b style="color:var(--info)">${fmt(refunded)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span style="color:var(--gray)">المتبقي:</span><b style="color:var(--purple);font-size:1rem;">${fmt(remaining)}</b></div>
+    </div>
+    <div class="form-group">
+      <label>المبلغ المراد رده *</label>
+      <input type="number" id="refundAmount" min="0.01" step="0.01" max="${remaining}" value="${remaining}">
+    </div>
+    <div class="row-2">
+      <div class="form-group"><label>التاريخ</label><input type="date" id="refundDate" value="${today()}"></div>
+      <div class="form-group"><label>ملاحظات</label><input type="text" id="refundNotes" placeholder="اختياري"></div>
+    </div>
+    <div class="edit-modal-actions">
+      <button class="btn btn-secondary" onclick="closeEditModal()"><i class="fas fa-times"></i> إلغاء</button>
+      <button class="btn btn-info" onclick="confirmRefund('${depositId}','${remaining}')"><i class="fas fa-save"></i> تأكيد الرد</button>
+    </div>`;
+
+  document.getElementById('editModal').classList.add('active');
+}
+
+async function confirmRefund(depositId, remainingStr){
+  if(!AUTH.guard())return;
+  const remaining = parseFloat(remainingStr)||0;
+  const amount = parseFloat(document.getElementById('refundAmount').value);
+  const date = document.getElementById('refundDate').value;
+  const notes = document.getElementById('refundNotes').value.trim();
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(amount>remaining+0.01){showToast('المبلغ أكبر من المتبقي','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const dep = state.cash.find(c=>c.id===depositId);
+  if(!dep){showToast('الإيداع غير موجود','error');return}
+  try{
+    showLoading(true,'جاري الرد...');
+    await DB.create('cash_accounts',{
+      date,type:'refund',amount,reason:notes||'رد مبلغ مسترد',
+      category:'refund',payment_method:'cash',
+      paid_by:dep.paid_by,linked_to_id:depositId
+    });
+    showLoading(false);closeEditModal();showToast('✅ تم تسجيل الرد','success');loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+/* ========== مودال التعديل العام ========== */
+function openEditModal(id){
+  if(!AUTH.guard())return;
+  const c=state.cash.find(x=>x.id===id);
+  if(!c){showToast('المعاملة غير موجودة','error');return}
+  const t = normalizeType(c.type);
+  const titles = {
+    deposit_refundable:'تعديل إيداع مسترد',
+    deposit_contribution:'تعديل مساهمة',
+    advance:'تعديل سلفة',
+    expense:'تعديل مصروف',
+    refund:'تعديل رد مبلغ'
+  };
+  document.getElementById('editModalTitle').innerHTML=`
+    ${titles[t]||'تعديل'} <span class="close-x" onclick="closeEditModal()">✕</span>`;
+
+  let body='';
+  if(t==='deposit_refundable' || t==='deposit_contribution'){
+    body=`
+      <div class="row-2">
+        <div class="form-group"><label>مين دفع؟ *</label><select id="editPaidBy"><option value="">— اختر —</option>${CASH_PAYERS.map(p=>`<option value="${p}" ${c.paid_by===p?'selected':''}>${p}</option>`).join('')}</select></div>
+        <div class="form-group"><label>المبلغ *</label><input type="number" id="editAmount" min="0.01" step="0.01" value="${c.amount}"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>التاريخ</label><input type="date" id="editDate" value="${c.date}"></div>
+        <div class="form-group"><label>ملاحظات</label><input type="text" id="editNotes" value="${c.notes||''}"></div>
+      </div>`;
+  } else if(t==='advance'){
+    body=`
+      <div class="row-2">
+        <div class="form-group"><label>دفعها *</label><select id="editPaidBy"><option value="">— اختر —</option>${CASH_PAYERS.map(p=>`<option value="${p}" ${c.paid_by===p?'selected':''}>${p}</option>`).join('')}</select></div>
+        <div class="form-group"><label>استلمها *</label><select id="editReceivedBy"><option value="">— اختر —</option>${state.employees.map(e=>`<option value="${e.id}" ${c.received_by===e.id?'selected':''}>${e.name}</option>`).join('')}</select></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>المبلغ *</label><input type="number" id="editAmount" min="0.01" step="0.01" value="${c.amount}"></div>
+        <div class="form-group"><label>التاريخ</label><input type="date" id="editDate" value="${c.date}"></div>
+      </div>
+      <div class="form-group"><label>السبب</label><input type="text" id="editReason" value="${c.reason||''}"></div>`;
+  } else if(t==='expense'){
+    body=`
+      <div class="row-2">
+        <div class="form-group"><label>بند المصروف *</label><input type="text" id="editCategory" value="${c.category||''}"></div>
+        <div class="form-group"><label>المبلغ *</label><input type="number" id="editAmount" min="0.01" step="0.01" value="${c.amount}"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>دفعها *</label><select id="editPaidBy"><option value="">— اختر —</option>${CASH_PAYERS.map(p=>`<option value="${p}" ${c.paid_by===p?'selected':''}>${p}</option>`).join('')}</select></div>
+        <div class="form-group"><label>استلمها *</label><input type="text" id="editReceivedByName" value="${c.received_by_name||''}"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>التاريخ</label><input type="date" id="editDate" value="${c.date}"></div>
+        <div class="form-group"><label>الوصف *</label><input type="text" id="editReason" value="${c.reason||''}"></div>
+      </div>`;
+  }
+
+  body+=`
+    <div class="edit-modal-actions">
+      <button class="btn btn-secondary" onclick="closeEditModal()"><i class="fas fa-times"></i> إلغاء</button>
+      <button class="btn btn-primary" onclick="saveEditCash('${id}')"><i class="fas fa-save"></i> حفظ</button>
+    </div>`;
+
+  document.getElementById('editModalBody').innerHTML=body;
+  document.getElementById('editModal').classList.add('active');
+}
+
+function closeEditModal(){document.getElementById('editModal').classList.remove('active')}
+
+async function saveEditCash(id){
+  if(!AUTH.guard())return;
+  const c=state.cash.find(x=>x.id===id);
+  if(!c){showToast('المعاملة غير موجودة','error');return}
+  const t = normalizeType(c.type);
+  const amount=parseFloat(document.getElementById('editAmount').value);
+  const date=document.getElementById('editDate').value;
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const payload={amount,date};
+
+  if(t==='deposit_refundable' || t==='deposit_contribution'){
+    payload.paid_by=document.getElementById('editPaidBy').value;
+    payload.notes=document.getElementById('editNotes').value.trim();
+    if(!payload.paid_by){showToast('اختر الدافع','error');return}
+  } else if(t==='advance'){
+    payload.paid_by=document.getElementById('editPaidBy').value;
+    payload.received_by=document.getElementById('editReceivedBy').value;
+    payload.reason=document.getElementById('editReason').value.trim()||'سلفة';
+    if(!payload.paid_by){showToast('اختر الدافع','error');return}
+    if(!payload.received_by){showToast('اختر المستلم','error');return}
+    const emp=state.employees.find(e=>e.id===payload.received_by);
+    payload.received_by_name=emp?.name||'';
+  } else if(t==='expense'){
+    payload.paid_by=document.getElementById('editPaidBy').value;
+    payload.category=document.getElementById('editCategory').value.trim();
+    payload.received_by_name=document.getElementById('editReceivedByName').value.trim();
+    payload.reason=document.getElementById('editReason').value.trim();
+    if(!payload.paid_by){showToast('اختر الدافع','error');return}
+    if(!payload.reason){showToast('أدخل الوصف','error');return}
+  }
+
+  try{
+    showLoading(true);
+    await DB.update('cash_accounts',id,payload);
+    showLoading(false);closeEditModal();showToast('✅ تم الحفظ','success');loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+async function deleteCash(id){
+  if(!AUTH.guard())return;
+  if(!confirm('حذف هذه المعاملة؟'))return;
+  try{
+    showLoading(true);
+    // حذف العمليات المرتبطة (سداد/رد) إن كانت موجودة
+    const linked = state.cash.filter(x=>x.linked_to_id===id);
+    for(const l of linked){ try{ await DB.remove('cash_accounts',l.id); }catch(e){console.warn(e)} }
+    await DB.remove('cash_accounts',id);
+    showLoading(false);showToast('تم الحذف','success');loadCashPage();
+  }catch(e){showLoading(false)}
+}
+
+/* =============================================
+   صفحة كشف الحساب
+   ============================================= */
+async function loadStatementPage(personKeyRaw){
+  if(!AUTH.guard())return;
+  if(personKeyRaw==='all'){
+    // عرض كل الأشخاص
+    showLoading(true);await loadCash();showLoading(false);
+    const A = computeCashAnalytics(state.cash);
+    const persons = Object.values(A.perPerson).filter(p=>p.paid_refundable>0||p.paid_contribution>0||p.advances_received>0||p.advances_paid_for_others>0||p.expenses_paid>0);
+    document.getElementById('app').innerHTML=`
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-file-invoice"></i> كل كشوف الحسابات</h1>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+        ${persons.length===0?'<div class="empty-state"><i class="fas fa-folder-open"></i><p>لا توجد حركات</p></div>':persons.map(p=>`
+          <div class="employee-card" onclick="loadPage('statement','${encodeURIComponent(p.key)}')" style="cursor:pointer;">
+            <div class="employee-name">
+              <i class="fas fa-${p.kind==='employee'?'user-tie':'user-circle'}"></i> ${p.name}
+              <span style="font-size:.7rem;color:var(--gray);margin-right:6px;">${p.kind==='employee'?'موظف':'دافع'}</span>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:.75rem;color:var(--gray);">صافي الموقف</div>
+              <div style="font-weight:700;color:${p.net<0?'var(--danger)':'var(--success)'}">${p.net<0?'−':''}${fmt(Math.abs(p.net))} ج.م</div>
+            </div>
+          </div>`).join('')}
+        <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+      </div>`;
+    return;
+  }
+
+  const personKey = decodeURIComponent(personKeyRaw);
+  showLoading(true);await loadCash();await loadEmployees();showLoading(false);
+  const A = computeCashAnalytics(state.cash);
+  const P = A.perPerson[personKey];
+  if(!P){loadPage('home');return}
+
+  const pTxns = (P.txns||[]).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-file-invoice"></i> كشف حساب: ${P.name}</h1>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+      </div>
+
+      <div class="statement-grid">
+        <div class="stmt-box">
+          <h4><i class="fas fa-arrow-down"></i> ما دفعه / استلمه</h4>
+          ${P.kind==='payer'||P.paid_refundable>0||P.paid_contribution>0?`
+            <div class="stmt-line"><span class="lbl">إيداعات مستردة</span><span class="val">${fmt(P.paid_refundable)}</span></div>
+            <div class="stmt-line"><span class="lbl">مساهمات في العهدة</span><span class="val">${fmt(P.paid_contribution)}</span></div>
+            <div class="stmt-line"><span class="lbl">دفع سلف لغيره</span><span class="val">${fmt(P.advances_paid_for_others)}</span></div>
+            <div class="stmt-line"><span class="lbl">مصروفات دفعها</span><span class="val">${fmt(P.expenses_paid)}</span></div>
+          `:''}
+          ${P.advances_received>0?`
+            <div class="stmt-line"><span class="lbl">سلف استلمها</span><span class="val">${fmt(P.advances_received)}</span></div>
+            <div class="stmt-line"><span class="lbl">منها مسدد</span><span class="val" style="color:var(--success)">${fmt(P.advances_repaid)}</span></div>
+          `:''}
+        </div>
+        <div class="stmt-box">
+          <h4><i class="fas fa-balance-scale"></i> الموقف المالي</h4>
+          <div class="stmt-line positive"><span class="lbl">مستحق له</span><span class="val">${fmt(P.owed_to_them)}</span></div>
+          <div class="stmt-line negative"><span class="lbl">عليه (سلف غير مسددة)</span><span class="val">${fmt(P.owed_by_them)}</span></div>
+          <div class="stmt-line total">
+            <span class="lbl">صافي الموقف</span>
+            <span class="val" style="color:${P.net<0?'var(--danger)':'var(--success)'}">${P.net<0?'−':''}${fmt(Math.abs(P.net))} ج.م</span>
+          </div>
+          <div style="font-size:.7rem;color:var(--gray);margin-top:8px;text-align:center;">
+            ${P.net>0?'له مبلغ مستحق':P.net<0?'عليه مبلغ':'موقفه متوازن'}
+          </div>
+        </div>
+      </div>
+
+      <div class="cash-panel">
+        <div class="panel-head"><h3><i class="fas fa-list"></i> حركاته المالية (${pTxns.length})</h3></div>
+        <div class="cash-list" style="max-height:500px;">
+          ${pTxns.length===0?'<div class="cash-empty"><i class="fas fa-inbox"></i>لا توجد حركات</div>':
+            pTxns.map(c=>renderStatementRow(c)).join('')}
+        </div>
+      </div>
+
+      <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+    </div>`;
+}
+
+function renderStatementRow(c){
+  const t = normalizeType(c.type);
+  const meta = CASH_TYPES[t]||{label:t,cls:'',icon:'fa-circle'};
+  let sign='', color='var(--primary)';
+  if(t==='deposit_refundable'||t==='deposit_contribution'){sign='+';color='var(--success)'}
+  else if(t==='advance'){sign='−';color='var(--warning)'}
+  else if(t==='expense'){sign='−';color='var(--danger)'}
+  else if(t==='advance_repayment'){sign='+';color='var(--success)'}
+  else if(t==='refund'){sign='−';color='var(--info)'}
+  return `<div class="cash-item">
+    <div class="info">
+      <div class="main"><i class="fas ${meta.icon}" style="color:${color}"></i> ${meta.label}</div>
+      <div class="sub">${c.date}${c.reason?' • '+c.reason:''}${c.paid_by?' • بواسطة '+c.paid_by:''}${c.received_by_name?' • إلى '+c.received_by_name:''}</div>
+    </div>
+    <div class="amount" style="background:var(--gray-light);color:${color}">${sign} ${fmt(c.amount)}</div>
+  </div>`;
+}
+
+/* =============================================
+   صفحة الموظف
+   ============================================= */
+async function loadEmployeePage(id){
+  const emp=state.employees.find(e=>e.id===id);
+  if(!emp){loadPage('home');return}
+  await loadEmployeeData(id);
+  const s=state.stats||{};
+  const isAdmin=AUTH.isAdmin();
+  const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+  document.getElementById('app').innerHTML=`
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <h1 style="margin:0;border:none;padding:0;font-size:1.1rem;"><i class="fas fa-user"></i> ${emp.name}</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:.75rem;color:var(--gray);background:var(--gray-light);padding:4px 10px;border-radius:20px;">${isAdmin?'👑 مدير':'👀 مشاهد'}</span>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+      </div>
+      <div style="background:var(--gray-light);border-radius:8px;padding:12px 16px;margin-bottom:16px;">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--gray);">
+          <span><i class="fas fa-briefcase" style="color:var(--primary)"></i> ${emp.position||'—'}</span>
+          <span><i class="fas fa-money-bill-wave" style="color:var(--primary)"></i> ${fmt(emp.salary)} ج.م</span>
+          <span><i class="fas fa-clock" style="color:var(--primary)"></i> ${emp.dailyhours||8} س/يوم</span>
+          <span><i class="fas fa-hourglass-half" style="color:var(--primary)"></i> ${fmt(emp.overtime_rate)} ج.م/س إضافي</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:6px;margin-bottom:16px;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--gray);">إجمالي الأيام</div><div style="font-size:1rem;font-weight:600;color:var(--primary)">${(s.workDays||0).toFixed(2)}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--gray);">إضافي</div><div style="font-size:1rem;font-weight:600;color:var(--warning)">${(s.extraDays||0).toFixed(2)}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--gray);">إجازات</div><div style="font-size:1rem;font-weight:600;color:var(--success)">${s.vacationDays||0}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--gray);">غياب</div><div style="font-size:1rem;font-weight:600;color:var(--danger)">${s.unpaidDays||0}</div></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--gray);">الرصيد</div><div style="font-size:1rem;font-weight:600;color:${(s.balance||0)<0?'var(--danger)':'var(--primary)'}">${(s.balance||0).toFixed(0)}</div></div>
+      </div>
+      <div style="background:var(--gray-light);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:.85rem;">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">أيام العمل الفعلية</span><span style="color:var(--primary);font-weight:500;">${(s.normalWorkDays||0).toFixed(1)} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">الأيام الإضافية (${(s.overtimeHours||0).toFixed(1)} س)</span><span style="color:var(--warning);font-weight:500;">+${fmt(s.overtimePay)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">أيام الإجازة</span><span style="color:var(--success);font-weight:500;">${s.vacationDays||0} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px dashed var(--border);margin-top:4px;padding-top:6px;"><span style="color:var(--gray);font-weight:500;">إجمالي الأيام المدفوعة</span><span style="color:var(--primary);font-weight:600;">${(s.workDays||0).toFixed(2)} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">أيام الغياب</span><span style="color:var(--danger);font-weight:500;">${s.unpaidDays||0} يوم</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">المستحقات الأساسية</span><span style="color:var(--success);font-weight:500;">${fmt(s.baseEarnings)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">أجر الساعات الإضافية</span><span style="color:var(--warning);font-weight:500;">+${fmt(s.overtimePay)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">البدلات + المواصلات</span><span style="color:var(--info);font-weight:500;">+${fmt((s.totalAllowance||0)+(s.totalTransport||0))}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px dashed var(--border);margin-top:4px;padding-top:6px;font-weight:600;"><span>إجمالي المستحقات</span><span style="color:var(--success);">${fmt(s.totalEarnings)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">المسحوبات</span><span style="color:var(--danger);font-weight:500;">−${fmt(s.totalWithdrawals)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--gray);">الجزاءات</span><span style="color:var(--danger);font-weight:500;">−${fmt(s.totalPenalties)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid var(--border);margin-top:4px;font-weight:700;font-size:.95rem;"><span>الرصيد النهائي</span><span style="color:${(s.balance||0)<0?'var(--danger)':'var(--success)'}">${fmt(s.balance)}</span></div>
+      </div>
+
+      ${isAdmin?`
+      <div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;">
+        <div class="section-title"><i class="fas fa-plus-circle"></i> إضافة يوم</div>
+        <div class="row-2">
+          <div class="form-group"><label>التاريخ</label><input type="date" id="dDate" value="${today()}"></div>
+          <div class="form-group"><label>الموقع</label><input type="text" id="dSite" placeholder="اسم الموقع"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>الدخول</label><input type="time" id="dStart" value="08:00"></div>
+          <div class="form-group"><label>الخروج</label><input type="time" id="dEnd" value="16:00"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="dMorning" min="0" step="0.01" value="0"></div>
+          <div class="form-group"><label>مواصلات عودة</label><input type="number" id="dEvening" min="0" step="0.01" value="0"></div>
+        </div>
+        <div class="form-group"><label>البدل</label><input type="number" id="dAllowance" min="0" step="0.01" value="0"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary" onclick="addDay('${id}','work')"><i class="fas fa-check"></i> عمل</button>
+          <button class="btn btn-success" onclick="addDay('${id}','vacation')"><i class="fas fa-umbrella-beach"></i> إجازة</button>
+          <button class="btn btn-danger" onclick="addDay('${id}','unpaid')"><i class="fas fa-calendar-times"></i> غياب</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="border:1px solid var(--border);border-radius:8px;padding:14px;">
+          <h4 style="font-size:.85rem;margin-bottom:10px;color:var(--dark);"><i class="fas fa-hand-holding-usd" style="color:var(--warning)"></i> سلفة (تُسجَّل كدين على الموظف)</h4>
+          <div class="form-group"><label>مين دفع السلفة؟ *</label>
+            <select id="wPaidBy"><option value="">— اختر —</option>${CASH_PAYERS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select>
+          </div>
+          <div class="form-group"><label>المبلغ *</label><input type="number" id="wAmount" min="0.01" step="0.01" placeholder="0.00"></div>
+          <div class="form-group"><label>التاريخ</label><input type="date" id="wDate" value="${today()}"></div>
+          <button class="btn btn-warning btn-block" onclick="addWithdrawalLinked('${id}')"><i class="fas fa-save"></i> سلفة + خصم من الراتب</button>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:8px;padding:14px;">
+          <h4 style="font-size:.85rem;margin-bottom:10px;color:var(--dark);"><i class="fas fa-gavel" style="color:var(--warning)"></i> جزاء</h4>
+          <div class="form-group"><label>القيمة *</label><input type="number" id="pAmount" min="0.01" step="0.01" placeholder="0.00"></div>
+          <div class="form-group"><label>السبب *</label><input type="text" id="pReason" placeholder="سبب الجزاء"></div>
+          <button class="btn btn-warning btn-block" onclick="addPenalty('${id}')"><i class="fas fa-plus"></i> إضافة جزاء</button>
+        </div>
+      </div>
+      `:''}
+
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="tryAction('archive','${id}')"><i class="fas fa-archive"></i> الأرشيف</button>
+        <button class="btn btn-info btn-sm" onclick="exportTable('${id}')"><i class="fas fa-file-export"></i> تصدير</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>التاريخ</th><th>اليوم</th><th>الموقع</th><th>الدخول</th><th>الخروج</th><th>مواصلات</th><th>البدل</th><th>النوع</th>${isAdmin?'<th></th>':''}</tr></thead>
+          <tbody>
+            ${state.workRecords.length>0?state.workRecords.map(r=>{
+              const d=new Date(r.date);
+              let type='عمل',badge='badge-work',cls='';
+              if(r.type==='vacation'){type='إجازة';badge='badge-vacation';cls='background:rgba(22,163,74,.04)'}
+              if(r.type==='unpaid'){type='غياب';badge='badge-unpaid';cls='background:rgba(220,38,38,.04)'}
+              return `<tr style="${cls}"><td>${r.date}</td><td>${days[d.getDay()]}</td><td>${r.sitename||'—'}</td>
+                <td>${r.starttime?to12(r.starttime):'—'}</td><td>${r.endtime?to12(r.endtime):'—'}</td>
+                <td>${(parseFloat(r.morningtransport)||0)+(parseFloat(r.eveningtransport)||0)||'—'}</td>
+                <td>${r.allowance||'—'}</td><td><span class="badge ${badge}">${type}</span></td>
+                ${isAdmin?`<td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${id}','${r.id}')"><i class="fas fa-trash"></i></button></td>`:''}
+              </tr>`;
+            }).join(''):`<tr><td colspan="${isAdmin?9:8}" class="no-data">لا توجد سجلات</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+    </div>`;
+}
+
+async function addWithdrawalLinked(empId){
+  if(!AUTH.guard())return;
+  const paidBy=document.getElementById('wPaidBy').value;
+  const amount=parseFloat(document.getElementById('wAmount').value);
+  const date=document.getElementById('wDate').value;
+  if(!paidBy){showToast('اختر مين دفع','error');return}
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل مبلغاً صحيحاً','error');return}
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const emp=state.employees.find(e=>e.id===empId);
+  if(!emp){showToast('الموظف غير موجود','error');return}
+  try{
+    showLoading(true,'جاري السحب...');
+    await createAdvance({date,amount,paidBy,employeeId:empId,employeeName:emp.name,reason:`سلفة لـ ${emp.name}`});
+    await updateArchive(empId,date.substring(0,7));
+    await loadEmployeeData(empId);
+    showLoading(false);loadPage('employee',empId);
+    showToast('✅ تم تسجيل السلفة كدين على الموظف','success');
+  }catch(e){showLoading(false)}
+}
+
+/* =============================================
+   عمليات الموظف
+   ============================================= */
+async function addDay(id,type){
+  if(!AUTH.guard())return;
+  const date=document.getElementById('dDate').value;
+  if(!date){showToast('أدخل التاريخ','error');return}
+  const data={employee_id:id,date,type,sitename:document.getElementById('dSite').value.trim(),
+    starttime:type==='work'?document.getElementById('dStart').value:'',
+    endtime:type==='work'?document.getElementById('dEnd').value:'',
+    morningtransport:parseFloat(document.getElementById('dMorning').value)||0,
+    eveningtransport:parseFloat(document.getElementById('dEvening').value)||0,
+    allowance:parseFloat(document.getElementById('dAllowance').value)||0};
+  try{
+    showLoading(true);
+    const existing=state.workRecords.find(r=>r.date===date);
+    if(existing){if(!confirm('مسجل، تحديث؟')){showLoading(false);return}await DB.update('work_records',existing.id,data)}
+    else await DB.create('work_records',data);
+    await updateArchive(id,date.substring(0,7));await loadEmployeeData(id);
+    showLoading(false);loadPage('employee',id);showToast('تم','success');
+  }catch(e){showLoading(false)}
+}
+async function deleteRecord(empId,recId){
+  if(!AUTH.guard())return;
+  if(!confirm('حذف؟'))return;
+  try{showLoading(true);const rec=state.workRecords.find(r=>r.id===recId);
+    await DB.remove('work_records',recId);if(rec)await updateArchive(empId,rec.date.substring(0,7));
+    await loadEmployeeData(empId);showLoading(false);loadPage('employee',empId);showToast('تم الحذف','success')}
+  catch(e){showLoading(false)}
+}
+async function addPenalty(id){
+  if(!AUTH.guard())return;
+  const amount=parseFloat(document.getElementById('pAmount').value);
+  const reason=document.getElementById('pReason').value.trim();
+  if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل قيمة','error');return}
+  if(!reason){showToast('أدخل السبب','error');return}
+  try{showLoading(true);await DB.create('penalties',{employee_id:id,date:today(),amount,reason});
+    await loadEmployeeData(id);showLoading(false);loadPage('employee',id);showToast('تم','success')}
+  catch(e){showLoading(false)}
+}
+async function deletePenalty(empId,pId){
+  if(!AUTH.guard())return;
+  if(!confirm('حذف؟'))return;
+  try{showLoading(true);await DB.remove('penalties',pId);await loadEmployeeData(empId);showLoading(false);loadPage('employee',empId);showToast('تم','success')}
+  catch(e){showLoading(false)}
+}
+
+/* =============================================
+   الأرشيف
+   ============================================= */
+async function updateArchive(empId,month){
+  try{
+    const emp=state.employees.find(e=>e.id===empId);if(!emp)return;
+    const[records,withdrawals,penalties]=await Promise.all([
+      DB.list('work_records',`employee_id=eq.${empId}`),
+      DB.list('withdrawals',`employee_id=eq.${empId}`),
+      DB.list('penalties',`employee_id=eq.${empId}`)
+    ]);
+    const mr=records.filter(r=>r.date&&r.date.startsWith(month));
+    const mw=withdrawals.filter(w=>w.date&&w.date.startsWith(month));
+    const mp=penalties.filter(p=>p.date&&p.date.startsWith(month));
+    const s=calcStats(mr,mw,mp,emp);
+    await DB.upsert('monthly_archives?on_conflict=employee_id,month',{employee_id:empId,month,
+      workdays:s.workDays,normalworkdays:s.normalWorkDays,extradays:s.extraDays,
+      overtimehours:s.overtimeHours,overtimepay:s.overtimePay,
+      vacationdays:s.vacationDays,unpaiddays:s.unpaidDays,
+      totalallowance:s.totalAllowance,totaltransport:s.totalTransport,
+      totalearnings:s.totalEarnings,totalwithdrawals:s.totalWithdrawals,
+      totalpenalties:s.totalPenalties,totaldeductions:s.totalDeductions,balance:s.balance});
+  }catch(e){console.warn(e)}
+}
+async function loadArchivePage(id){
+  if(!AUTH.guard())return;
+  const emp=state.employees.find(e=>e.id===id);if(!emp){loadPage('home');return}
+  try{
+    showLoading(true);const archives=await DB.list('monthly_archives',`employee_id=eq.${id}&order=month.desc`);showLoading(false);
+    const mn=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    document.getElementById('app').innerHTML=`
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h1 style="margin:0;border:none;padding:0;"><i class="fas fa-archive"></i> الأرشيف — ${emp.name}</h1>
+          <button class="btn btn-secondary btn-sm" onclick="goBack()"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+        ${archives.length===0?'<div class="empty-state"><i class="far fa-folder-open"></i><p>لا توجد سجلات</p></div>':
+          archives.map(a=>{const[y,m]=a.month.split('-');const name=mn[parseInt(m)-1];return `
+            <div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <span style="font-weight:600;color:var(--primary)">${name} ${y}</span>
+                <span style="color:var(--gray);font-size:.8rem;">${(a.workdays||0).toFixed(1)} يوم</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(75px,1fr));gap:6px;">
+                <div style="text-align:center;padding:6px;background:var(--gray-light);border-radius:6px;"><div style="font-size:.6rem;color:var(--gray);">عمل</div><div style="font-size:.85rem;font-weight:600;color:var(--primary)">${(a.normalworkdays||0).toFixed(1)}</div></div>
+                <div style="text-align:center;padding:6px;background:var(--warning-light);border-radius:6px;"><div style="font-size:.6rem;color:var(--warning);">إضافي</div><div style="font-size:.85rem;font-weight:600;color:var(--warning)">${(a.extradays||0).toFixed(2)}</div></div>
+                <div style="text-align:center;padding:6px;background:var(--success-light);border-radius:6px;"><div style="font-size:.6rem;color:var(--success);">إجازة</div><div style="font-size:.85rem;font-weight:600;color:var(--success)">${a.vacationdays||0}</div></div>
+                <div style="text-align:center;padding:6px;background:var(--danger-light);border-radius:6px;"><div style="font-size:.6rem;color:var(--danger);">غياب</div><div style="font-size:.85rem;font-weight:600;color:var(--danger)">${a.unpaiddays||0}</div></div>
+                <div style="text-align:center;padding:6px;background:var(--gray-light);border-radius:6px;"><div style="font-size:.6rem;color:var(--gray);">الرصيد</div><div style="font-size:.85rem;font-weight:600;color:${(a.balance||0)<0?'var(--danger)':'var(--primary)'}">${(a.balance||0).toFixed(0)}</div></div>
+              </div>
+            </div>`}).join('')}
+        <div class="footer"><i class="fas fa-code"></i> تطوير: عبد الله ندا</div>
+      </div>`;
+  }catch(e){showLoading(false)}
+}
+
+/* =============================================
+   تصدير
+   ============================================= */
+function exportTable(id){
+  const emp=state.employees.find(e=>e.id===id);if(!emp)return;
+  const table=document.querySelector('table');if(!table)return;
+  const s=state.stats||{};
+  const w=window.open('','_blank');
+  w.document.write(`<html dir="rtl"><head><title>تقرير - ${emp.name}</title>
+  <style>body{font-family:'Tajawal',Arial,sans-serif;padding:20px;direction:rtl}
+  table{width:100%;border-collapse:collapse;margin-top:15px}
+  th,td{border:1px solid #ddd;padding:8px;text-align:center}
+  th{background:#f1f5f9}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}
+  .stat{border:1px solid #ddd;border-radius:8px;padding:10px;text-align:center}
+  .stat .lbl{color:#64748b;font-size:.8rem}.stat .val{font-size:1.2rem;font-weight:bold}
+  .positive{color:#16a34a}.negative{color:#dc2626}</style></head><body>
+  <h2>${emp.name} — ${emp.position||''}</h2>
+  <div class="stats">
+    <div class="stat"><div class="lbl">إجمالي الأيام</div><div class="val">${(s.workDays||0).toFixed(2)}</div></div>
+    <div class="stat"><div class="lbl">أجر إضافي</div><div class="val">${fmt(s.overtimePay)}</div></div>
+    <div class="stat"><div class="lbl">إجازات</div><div class="val">${s.vacationDays||0}</div></div>
+    <div class="stat"><div class="lbl">الرصيد</div><div class="val ${(s.balance||0)<0?'negative':'positive'}">${fmt(s.balance)}</div></div>
+  </div>${table.outerHTML}</body></html>`);
+  w.document.close();w.print();
+}
+
+/* =============================================
+   التهيئة
+   ============================================= */
+document.addEventListener('DOMContentLoaded',()=>{
+  Navigation.init();
+  if(AUTH.load()){Navigation.replace('home');loadHomePage()}
+  else loadLoginPage();
+});
+</script>
+</body>
+</html>
