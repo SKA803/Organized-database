@@ -58,7 +58,7 @@ textarea{resize:vertical;min-height:60px}
 .employee-name i{margin-left:8px;color:var(--primary)}
 .employee-actions{display:flex;gap:6px}
 .employee-info{flex:1;min-width:0}
-.emp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.emp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
 .emp-stat{border-radius:8px;padding:6px 10px;font-size:.72rem;display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--border);flex-wrap:wrap}
 .emp-stat span{color:var(--gray)}
 .emp-stat b{font-weight:700;font-size:.82rem;white-space:nowrap}
@@ -69,6 +69,8 @@ textarea{resize:vertical;min-height:60px}
 .emp-stat.rem b{color:var(--success)}
 .emp-stat.rem.neg{background:var(--danger-light);border-color:#fecaca}
 .emp-stat.rem.neg b{color:var(--danger)}
+.emp-stat.ot{background:#eff6ff;border-color:#bfdbfe}
+.emp-stat.ot b{color:#1d4ed8}
 .empty-state{text-align:center;padding:40px 20px;color:var(--gray)}
 .empty-state i{font-size:2rem;color:#cbd5e1;margin-bottom:10px;display:block}
 .footer{text-align:center;margin-top:24px;padding-top:14px;border-top:1px solid var(--border);color:var(--gray);font-size:.78rem}
@@ -320,7 +322,11 @@ const Navigation = {
       else if(AUTH.isLoggedIn()) goBack();
     });
   },
-  push(page,id=null){this.current={page,id};history.pushState({page,id},'','#'+page+(id?('/'+id):''))},
+  push(page,id=null){
+    const same=this.current.page===page && String(this.current.id??'')===String(id??'');
+    if(same){this.replace(page,id);return}
+    this.current={page,id};history.pushState({page,id},'','#'+page+(id?('/'+id):''))
+  },
   replace(page,id=null){this.current={page,id};history.replaceState({page,id},'','#'+page+(id?('/'+id):''))},
   back(){history.back()},
   clear(){this.current={page:'home',id:null};history.replaceState(null,'','#home')}
@@ -669,11 +675,29 @@ async function loadAdvanceTotals(){
   advancesByEmp=map;
   return map;
 }
-function remainingOf(e){return (parseFloat(e.salary)||0)-(advancesByEmp[e.id]||0)}
+let earnedByEmp={};
+let overtimeByEmp={};
+async function loadEarnedTotals(){
+  const rows=await DB.list('work_records','select=*');
+  const byEmp={};
+  rows.forEach(r=>{(byEmp[r.employee_id]=byEmp[r.employee_id]||[]).push(r)});
+  const map={};
+  overtimeByEmp={};
+  state.employees.forEach(e=>{
+    const st=calcStats(byEmp[e.id]||[],[],[],e);
+    map[e.id]=st.baseEarnings;
+    overtimeByEmp[e.id]=st.overtimeHours;
+  });
+  earnedByEmp=map;
+  return map;
+}
+/* المتبقي = المستحق عن أيام العمل المسجلة - السلف */
+function remainingOf(e){return (earnedByEmp[e.id]||0)-(advancesByEmp[e.id]||0)}
 
 async function loadHomePage(){
   showLoading(true);
-  await Promise.all([loadEmployees(),loadAdvanceTotals()]);
+  await loadEmployees();
+  await Promise.all([loadAdvanceTotals(),loadEarnedTotals()]);
   showLoading(false);
   const isAdmin=AUTH.isAdmin();
   document.getElementById('app').innerHTML=`
@@ -699,7 +723,8 @@ async function loadHomePage(){
                 <div class="employee-name"><i class="fas fa-user-tie"></i> ${e.name}</div>
                 <div class="emp-stats">
                   <div class="emp-stat adv"><span>السلف</span><b>${fmt(advancesByEmp[e.id]||0)} <small>ج.م</small></b></div>
-                  <div class="emp-stat rem ${remainingOf(e)<0?'neg':''}"><span>المتبقي من الراتب الشهري</span><b>${remainingOf(e)<0?'−':''}${fmt(Math.abs(remainingOf(e)))} <small>ج.م</small></b></div>
+                  <div class="emp-stat rem ${remainingOf(e)<0?'neg':''}"><span>المتبقي من أيام العمل</span><b>${remainingOf(e)<0?'−':''}${fmt(Math.abs(remainingOf(e)))} <small>ج.م</small></b></div>
+                  <div class="emp-stat ot"><span>ساعات إضافية</span><b>${fmt(overtimeByEmp[e.id]||0)} <small>ساعة</small></b></div>
                 </div>
               </div>
               <div class="employee-actions">
@@ -792,8 +817,8 @@ async function loadMultiSelect(){
           <div class="form-group"><label>الموقع</label><input type="text" id="mSite" placeholder="اسم الموقع"></div>
         </div>
         <div class="row-2">
-          <div class="form-group"><label>الدخول</label><input type="time" id="mStart" value="08:00"></div>
-          <div class="form-group"><label>الخروج</label><input type="time" id="mEnd" value="16:00"></div>
+          <div class="form-group"><label>الدخول</label><input type="time" id="mStart" value="09:00"></div>
+          <div class="form-group"><label>الخروج</label><input type="time" id="mEnd" value="17:00"></div>
         </div>
         <div class="row-2">
           <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="mMorning" min="0" step="0.01" value="0"></div>
@@ -1606,8 +1631,8 @@ async function loadEmployeePage(id){
           <div class="form-group"><label>الموقع</label><input type="text" id="dSite" placeholder="اسم الموقع"></div>
         </div>
         <div class="row-2">
-          <div class="form-group"><label>الدخول</label><input type="time" id="dStart" value="08:00"></div>
-          <div class="form-group"><label>الخروج</label><input type="time" id="dEnd" value="16:00"></div>
+          <div class="form-group"><label>الدخول</label><input type="time" id="dStart" value="09:00"></div>
+          <div class="form-group"><label>الخروج</label><input type="time" id="dEnd" value="17:00"></div>
         </div>
         <div class="row-2">
           <div class="form-group"><label>مواصلات ذهاب</label><input type="number" id="dMorning" min="0" step="0.01" value="0"></div>
@@ -1682,7 +1707,7 @@ async function addWithdrawalLinked(empId){
     await createAdvance({date,amount,paidBy,employeeId:empId,employeeName:emp.name,reason:`سلفة لـ ${emp.name}`});
     await updateArchive(empId,date.substring(0,7));
     await loadEmployeeData(empId);
-    showLoading(false);loadPage('employee',empId);
+    showLoading(false);renderPage('employee',empId);
     showToast('✅ تم تسجيل السلفة كدين على الموظف','success');
   }catch(e){showLoading(false)}
 }
@@ -1706,7 +1731,7 @@ async function addDay(id,type){
     if(existing){if(!confirm('مسجل، تحديث؟')){showLoading(false);return}await DB.update('work_records',existing.id,data)}
     else await DB.create('work_records',data);
     await updateArchive(id,date.substring(0,7));await loadEmployeeData(id);
-    showLoading(false);loadPage('employee',id);showToast('تم','success');
+    showLoading(false);renderPage('employee',id);showToast('تم','success');
   }catch(e){showLoading(false)}
 }
 async function deleteRecord(empId,recId){
@@ -1714,7 +1739,7 @@ async function deleteRecord(empId,recId){
   if(!confirm('حذف؟'))return;
   try{showLoading(true);const rec=state.workRecords.find(r=>r.id===recId);
     await DB.remove('work_records',recId);if(rec)await updateArchive(empId,rec.date.substring(0,7));
-    await loadEmployeeData(empId);showLoading(false);loadPage('employee',empId);showToast('تم الحذف','success')}
+    await loadEmployeeData(empId);showLoading(false);renderPage('employee',empId);showToast('تم الحذف','success')}
   catch(e){showLoading(false)}
 }
 async function addPenalty(id){
@@ -1724,13 +1749,13 @@ async function addPenalty(id){
   if(!amount||amount<=0||!isFinite(amount)){showToast('أدخل قيمة','error');return}
   if(!reason){showToast('أدخل السبب','error');return}
   try{showLoading(true);await DB.create('penalties',{employee_id:id,date:today(),amount,reason});
-    await loadEmployeeData(id);showLoading(false);loadPage('employee',id);showToast('تم','success')}
+    await loadEmployeeData(id);showLoading(false);renderPage('employee',id);showToast('تم','success')}
   catch(e){showLoading(false)}
 }
 async function deletePenalty(empId,pId){
   if(!AUTH.guard())return;
   if(!confirm('حذف؟'))return;
-  try{showLoading(true);await DB.remove('penalties',pId);await loadEmployeeData(empId);showLoading(false);loadPage('employee',empId);showToast('تم','success')}
+  try{showLoading(true);await DB.remove('penalties',pId);await loadEmployeeData(empId);showLoading(false);renderPage('employee',empId);showToast('تم','success')}
   catch(e){showLoading(false)}
 }
 
