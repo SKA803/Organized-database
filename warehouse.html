@@ -268,6 +268,7 @@ tr:hover{background:var(--gray-light)}
 .wh-dropdown .btn-row .btn{flex:1;justify-content:center}
 .wh-table-wrap{overflow-x:auto}
 .dmg-row td{background:#fff}
+.btn-row-inline{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 @media(max-width:768px){.wh-boxes{grid-template-columns:1fr}}
 </style>
 </head>
@@ -330,6 +331,9 @@ const Repo={
   register(name,qty){
     return api('rpc/register_warehouse_item',{method:'POST',body:JSON.stringify({p_name:name,p_qty:qty})});
   },
+  deleteItem(id){return api(`warehouse_items?id=eq.${id}`,{method:'DELETE',headers:{'Prefer':'return=minimal'}})},
+  // حذف سجل هالك: يرجّع الكمية للمعدة الأصلية (لو لسه موجودة)
+  deleteDamage(id){return api('rpc/delete_damage',{method:'POST',body:JSON.stringify({p_id:id})})},
   // تسجيل هالك: نقل + خصم من العدة في عملية واحدة داخل قاعدة البيانات
   recordDamage(itemId,qty,reason){
     return api('rpc/record_damage',{method:'POST',body:JSON.stringify({p_item_id:itemId,p_qty:qty,p_reason:reason})});
@@ -403,7 +407,7 @@ function viewEquipment(){
       const main=`<tr>
         <td>${esc(item.name)}</td>
         <td><b>${qty}</b></td>
-        ${IS_ADMIN?`<td><button class="btn btn-danger btn-xs" data-action="open-damage" data-id="${item.id}" ${qty<=0?'disabled':''}><i class="fas fa-ban"></i> هالك</button></td>`:''}
+        ${IS_ADMIN?`<td><div class="btn-row-inline"><button class="btn btn-danger btn-xs" data-action="open-damage" data-id="${item.id}" ${qty<=0?'disabled':''}><i class="fas fa-ban"></i> هالك</button><button class="btn btn-secondary btn-xs" data-action="delete-item" data-id="${item.id}"><i class="fas fa-trash"></i> حذف</button></div></td>`:''}
       </tr>`;
       if(!IS_ADMIN || state.openDamageId!==item.id) return main;
       return main+`<tr class="dmg-row"><td colspan="${cols}">
@@ -435,19 +439,20 @@ function viewEquipment(){
 
 function viewDamaged(){
   const rows=state.damaged.length===0
-    ?'<tr><td colspan="4" class="no-data">لا توجد حالات هالك مسجلة</td></tr>'
+    ?`<tr><td colspan="${IS_ADMIN?5:4}" class="no-data">لا توجد حالات هالك مسجلة</td></tr>`
     :state.damaged.map(d=>`<tr>
         <td>${esc(d.item_name)}</td>
         <td><b>${d.quantity}</b></td>
         <td>${esc(d.reason||d.status||'—')}</td>
         <td>${esc(d.damaged_date||String(d.created_at||'').slice(0,10))}</td>
+        ${IS_ADMIN?`<td><button class="btn btn-secondary btn-xs" data-action="delete-damage" data-id="${d.id}"><i class="fas fa-trash"></i> حذف</button></td>`:''}
       </tr>`).join('');
 
   return `<div class="container">
     ${pageHead('الهالك','fa-exclamation-triangle','back-home')}
     <div class="wh-table-wrap" style="margin-top:12px;">
       <table>
-        <thead><tr><th>اسم المعدة</th><th>الكمية المتلفة</th><th>سبب الإتلاف</th><th>تاريخ تسجيل الهالك</th></tr></thead>
+        <thead><tr><th>اسم المعدة</th><th>الكمية المتلفة</th><th>سبب الإتلاف</th><th>تاريخ تسجيل الهالك</th>${IS_ADMIN?'<th></th>':''}</tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
@@ -496,6 +501,26 @@ async function submitDamage(itemId){
   },'جاري تسجيل الهالك...');
 }
 
+async function removeItem(id){
+  const item=state.items.find(i=>i.id===id);
+  if(!item) return;
+  if(!confirm(`حذف "${item.name}" من المخزن؟\nسجلات الهالك الخاصة بيها هتفضل محفوظة.`)) return;
+  await run(async()=>{
+    await Repo.deleteItem(id);
+    showToast('تم حذف العدة','success');
+  },'جاري الحذف...');
+}
+
+async function removeDamage(id){
+  const d=state.damaged.find(x=>x.id===id);
+  if(!d) return;
+  if(!confirm(`حذف سجل هالك "${d.item_name}" (${d.quantity})؟\nهيتم إرجاع الكمية للمخزن لو المعدة لسه موجودة.`)) return;
+  await run(async()=>{
+    await Repo.deleteDamage(id);
+    showToast('تم حذف السجل','success');
+  },'جاري الحذف...');
+}
+
 document.getElementById('app').addEventListener('click',e=>{
   const el=e.target.closest('[data-action]');
   if(!el||state.busy) return;
@@ -506,6 +531,8 @@ document.getElementById('app').addEventListener('click',e=>{
   if(action==='open-damage'){state.openDamageId=el.dataset.id;state.openRegister=false;render();return}
   if(action==='cancel-damage'){state.openDamageId=null;render();return}
   if(!IS_ADMIN){showToast('غير مصرح لك بهذا الإجراء','error');return}
+  if(action==='delete-item') return removeItem(el.dataset.id);
+  if(action==='delete-damage') return removeDamage(el.dataset.id);
   if(action==='register') submitRegister();
   if(action==='save-damage') submitDamage(el.dataset.id);
 });
